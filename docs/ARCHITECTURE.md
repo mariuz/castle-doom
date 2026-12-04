@@ -1712,8 +1712,15 @@ action 1: image TITLEPIC, 70 tics`), each for its time or until a key (a
 key first completes a typing text), drawing in `ComposeAction`: the
 background patch or tiled flat, the draws, the typed text, the scroller's
 two pictures sliding a screen's width (height) over its scroll time
-after its delay, the fader's brightness. A wiper changes the screen at
-once, `GotoTitle` ends, `Cast` runs the cast call; after the last action
+after its delay, the fader's brightness. A wiper (`WipeType` Melt,
+Crossfade or Burn) asks the view for a wipe (`WipeRequest`): the
+finale stops on its old screen until `TViewPlay.FinaleWipe` has
+captured it (`BeginWipe(Kind)`) and called `WipeStarted`, then goes on.
+The same request makes vanilla's melt from the story text to the end
+picture, the bunny or the cast (F_Ticker's `wipegamestate = -1`).
+`TDoomWipe` draws the melt, a crossfade (the old screen's alpha falls
+over 32 tics) and a burn (here a dissolve: 32 x 20 cells of the old
+screen, each gone at a random tic within 40). `GotoTitle` ends, `Cast` runs the cast call; after the last action
 the link plays (32 at most), else the game ends. Doom's own names
 (`Inter_Pic1`..`3`, `Inter_Bunny`, `Inter_Cast`, `Inter_Titlescreen`)
 play the vanilla endings unless the PWAD defines them.

@@ -537,8 +537,10 @@ the two intermission pictures: `E,W:3,S,U,W:0.5,S` under
 `tools/testdata/intermission.wad` (`tools/make_intermission_wad.py`)
 ends E1M1 with `next = EndSequence, "TestEnd"`: after the cluster text,
 TITLEPIC with M_NGAME drawn over it, a text screen typed from a lump,
-CREDIT scrolling to HELP1, a fade and a wipe, then its `Link` TestEnd2
-(CREDIT until a key; do not press `U` there in a script: the game ends);
+CREDIT scrolling to HELP1, a fade and a crossfade, then its `Link`
+TestEnd2 (HELP1, a burn, CREDIT until a key; do not press `U` there in
+a script: the game ends; log `Wipe: Crossfade started` / `Burn done`,
+and `Melt started` from the story text, as Doom melts it);
 log `MapInfo: intermission TestEnd: 5 actions (...)` and `Finale:
 Intermission TestEnd, action 1: image TITLEPIC, 70 tics` per action
 (autotest `intermission` with goldens under `--fixed-step`, unit test

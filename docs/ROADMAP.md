@@ -68,6 +68,13 @@ L = several days). Items inside a section are in suggested order.
   DOGS sprites and sounds, autotest `dogs` with goldens). Left: monster
   backing (done, see below), MBF's dog jumping across gaps.
 
+- Finale wipes (`TDoomFinale.WipeRequest` / `WipeStarted`,
+  `TViewPlay.FinaleWipe`, `TDoomWipe`'s `wkCrossfade` / `wkBurn`): the
+  story text melts into the end picture, bunny or cast like vanilla,
+  and an intermission's `Wiper` gives its `WipeType` (Melt, Crossfade,
+  Burn; ZDoom's fire burn is a cell dissolve here). Autotest
+  `intermission` (goldens mid-melt, mid-crossfade and mid-burn).
+
 - Doom's sound channels (`DoomSound`'s `FreeChannel`, S_getChannel):
   eight at most, one per origin (the player's own sounds through
   `PlayOwn`, an emitter's), a busy set losing its first sound of no
@@ -93,8 +100,8 @@ L = several days). Items inside a section are in suggested order.
   "Name"` after a map (and `EndTitle`); Doom's own `Inter_*` names
   fall back to the vanilla endings. `tools/make_intermission_wad.py`;
   autotests `intermission` (goldens), `intermission-vanilla`, unit test
-  `TestIntermission`. Left: a real wipe for `Wiper` (the change is
-  instant), `TextColor` / `TextDelay`, the cast's own members.
+  `TestIntermission`. `Wiper` melts, crossfades or burns (see below). Left:
+  `TextColor` / `TextDelay`, the cast's own members.
 
 - Doom's sound falloff (`S_AdjustSoundParams`, `DoomSound`'s
   `DoomSoundParams`): full volume within 160 units of Doom's
@@ -1872,16 +1879,17 @@ play.
 
 ## Suggested next three
 
-1. A real wipe between intermission actions (S): ZDoom's `Wiper`
-   (Melt, Crossfade, Burn) through the view's melt (`TDoomWipe`), and
-   Doom's own Inter_Pic1 crossfade (`DoomFinale`, `GameViewPlay`).
-2. The chainsaw's idle and the weapons' sounds from the state table (S):
+1. The chainsaw's idle and the weapons' sounds from the state table (S):
    A_WeaponReady's DSSAWIDL while the chainsaw is up, and DeHackEd
    weapons whose ready frames carry other pointers (`DoomWorld`
    `SetReadyFrame`, `WeaponAction`).
-3. Sound options (S): the channel count (Doom's 1..8, Boom's up to 32)
+2. Sound options (S): the channel count (Doom's 1..8, Boom's up to 32)
    and Doom's random pitch shifts (vanilla 1.2's `snd_pitchshift`)
    in the F4 page and `settings.json` (`DoomSound`, `GameSettings`,
+   `DoomMenu`).
+3. Wipe options (S): the screen melt between levels as a setting
+   (Melt, Crossfade, Burn, none; ZDoom's `wipetype`) on the Video page
+   and in `settings.json` (`GameSettings`, `TViewPlay.BeginWipe`,
    `DoomMenu`).
 
 Mobile, the rest (testing on devices, the release signing keys) needs

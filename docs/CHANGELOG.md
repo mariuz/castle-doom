@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Finale wipes: the story text melts into the end picture, the bunny or the cast call as in Doom,
+  and a MAPINFO intermission's `Wiper` melts, crossfades or burns (a dissolve) to its next screen.
 - Doom's eight sound channels: at most eight sounds play at once, a new one taking the channel of
   a sound with no better priority (Doom's own table), and the player's own sounds (weapons,
   pickups, pain) cut each other off like a monster's do.

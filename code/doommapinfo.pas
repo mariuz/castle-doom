@@ -69,6 +69,8 @@ type
     InitialDelay, ScrollTime: Integer;
     { Fader: in from black (else out to black) over Duration. }
     FadeIn: Boolean;
+    { Wiper: Melt, Crossfade or Burn (DoomWipe.WipeKindOf). }
+    WipeType: String;
   end;
 
   TIntermissionDef = class
@@ -238,6 +240,7 @@ begin
     if I > 0 then Result := Result + ', ';
     Result := Result + KindNames[Actions[I].Kind];
     if Actions[I].Background <> '' then Result := Result + ' ' + Actions[I].Background;
+    if Actions[I].WipeType <> '' then Result := Result + ' ' + Actions[I].WipeType;
   end;
   Result := Result + ')';
   if Link <> '' then Result := Result + ', then ' + Link;
@@ -1041,8 +1044,9 @@ var
       end
       else if SameText(K, 'InitialDelay') then A.InitialDelay := TicsOf(ValueAt(0))
       else if SameText(K, 'ScrollTime') then A.ScrollTime := TicsOf(ValueAt(0))
-      else if SameText(K, 'FadeType') then A.FadeIn := SameText(ValueAt(0), 'FadeIn');
-      { TextColor, TextDelay, CastClass, CastName, WipeType... are skipped. }
+      else if SameText(K, 'FadeType') then A.FadeIn := SameText(ValueAt(0), 'FadeIn')
+      else if SameText(K, 'WipeType') then A.WipeType := ValueAt(0);
+      { TextColor, TextDelay, CastClass, CastName... are skipped. }
     end;
 
   begin

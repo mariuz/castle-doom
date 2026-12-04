@@ -46,6 +46,12 @@ type
     FSeqName: String;
     FSeq: TIntermissionDef;
     FSeqIndex, FSeqLinks: Integer;
+    { A wipe asked of the view ('' none) and what follows once the view
+      has captured the old screen: the next action, or the stage. }
+    FWipeRequest: String;
+    FAfterWipeStage: TFinaleStage;
+    FAfterWipeAction: Boolean;
+    procedure RequestWipe(const Kind: String; const Stage: TFinaleStage; const Action: Boolean);
     procedure StartSequence(const SeqName: String);
     procedure NextAction;
     function SeqAction: TIntermissionAction;
@@ -74,6 +80,13 @@ type
     { The intermission playing (fsSequence) and its action. }
     property Sequence: TIntermissionDef read FSeq;
     property SequenceIndex: Integer read FSeqIndex;
+    { A wipe the view should start ('' none: Melt, Crossfade, Burn): Doom
+      melts from the story text to the picture, the bunny or the cast, and
+      an intermission's Wiper names its kind. The finale waits on the old
+      screen until WipeStarted. }
+    property WipeRequest: String read FWipeRequest;
+    { The view captured the old screen: go on. }
+    procedure WipeStarted;
   end;
 
 { Does leaving this map show a finale? Doom 1: E?M8. Doom 2: MAP06, 11, 20,
@@ -203,6 +216,7 @@ var
   E, M, I, Key: Integer;
   Info: TMapInfoEntry;
 begin
+  FWipeRequest := '';
   Result := HasFinale(AMapName, AIsDoom2, Secret);
   if not Result then Exit;
   FGraphics := AGraphics;
@@ -333,6 +347,30 @@ begin
   if S <> fsDone then Compose;
 end;
 
+procedure TDoomFinale.RequestWipe(const Kind: String; const Stage: TFinaleStage; const Action: Boolean);
+begin
+  { Doom 2's texts before the next map go straight on (G_WorldDone
+    melts into the map). }
+  if (Stage = fsDone) and not Action then
+  begin
+    SetStage(fsDone);
+    Exit;
+  end;
+  FWipeRequest := Kind;
+  FAfterWipeStage := Stage;
+  FAfterWipeAction := Action;
+end;
+
+procedure TDoomFinale.WipeStarted;
+begin
+  if FWipeRequest = '' then Exit;
+  FWipeRequest := '';
+  if FAfterWipeAction then
+    NextAction
+  else
+    SetStage(FAfterWipeStage);
+end;
+
 procedure TDoomFinale.StartSequence(const SeqName: String);
 var
   N: String;
@@ -394,8 +432,11 @@ begin
       Exit;
     end;
     A := SeqAction;
-    WritelnLog('Finale', 'Intermission %s, action %d: %s %s, %d tics', [FSeq.Name, FSeqIndex + 1,
-      KindNames[A.Kind], A.Background, A.Duration]);
+    if A.Kind = ikWiper then
+      WritelnLog('Finale', 'Intermission %s, action %d: wiper %s', [FSeq.Name, FSeqIndex + 1, A.WipeType])
+    else
+      WritelnLog('Finale', 'Intermission %s, action %d: %s %s, %d tics', [FSeq.Name, FSeqIndex + 1,
+        KindNames[A.Kind], A.Background, A.Duration]);
     if (A.Music <> '') and (FMusic <> nil) and FMusic.HasLump(A.Music) then FMusic.Play(A.Music);
     if (A.Sound <> '') and (FSounds <> nil) then FSounds.Play(A.Sound);
     case A.Kind of
@@ -411,8 +452,12 @@ begin
           Exit;
         end;
       ikWiper:
-        { The screen changes at once (no wipe between actions). }
-        Continue;
+        begin
+          { The view captures this screen, then the next action comes. }
+          if A.WipeType <> '' then RequestWipe(A.WipeType, fsSequence, true)
+          else RequestWipe('Melt', fsSequence, true);
+          Exit;
+        end;
     end;
     Compose;
     Exit;
@@ -524,14 +569,14 @@ end;
 
 procedure TDoomFinale.Tic;
 begin
-  if FStage = fsDone then Exit;
+  if (FStage = fsDone) or (FWipeRequest <> '') then Exit;
   Inc(FTic);
   case FStage of
     fsText:
       { Doom 1 moves on by itself; Doom 2 waits for a key. }
       if (not FIsDoom2) and TextComplete and (FTic - 10 > Length(FText) * TextSpeed + TextWait) then
       begin
-        SetStage(FAfterText);
+        RequestWipe('Melt', FAfterText, false);
         Exit;
       end;
     fsCast:
@@ -550,12 +595,14 @@ procedure TDoomFinale.Accelerate;
 var
   Info: PThingInfo;
 begin
+  { Waiting for the view to capture the screen for a wipe. }
+  if FWipeRequest <> '' then Exit;
   case FStage of
     fsText:
       if not TextComplete then
         FTic := 10 + Length(FText) * TextSpeed
-      else
-        SetStage(FAfterText);
+      else if FWipeRequest = '' then
+        RequestWipe('Melt', FAfterText, false);
     fsPicture, fsBunny:
       SetStage(fsDone);
     fsSequence:

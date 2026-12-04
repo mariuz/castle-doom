@@ -19,7 +19,7 @@ program castle_doom_tests;
 
 uses FpJson, SysUtils, Classes, Math, fpcunit, testregistry, consoletestrunner,
   CastleVectors, CastleImages, CastleUriUtils, CastleGameControllers, CastleKeysMouse,
-  DoomWad, DoomGraphics, DoomSound, DoomMap, DoomMusic, DoomOpl3, DoomThings, DoomDehacked, DoomStates, GameGamepad, GameSettings, GameTouch, GameLogFilter, DoomMapInfo, DoomWorld, DoomIntermission, DoomFinale,
+  DoomWad, DoomGraphics, DoomSound, DoomWipe, DoomMap, DoomMusic, DoomOpl3, DoomThings, DoomDehacked, DoomStates, GameGamepad, GameSettings, GameTouch, GameLogFilter, DoomMapInfo, DoomWorld, DoomIntermission, DoomFinale,
   DoomGeneralized, DoomWiScript, DoomRandomMap, DoomDemo, DoomLighting, X3DNodes, X3DFields, DoomCaptions, DoomMenu, DoomEditMap, DoomNodeBuilder, DoomExport, X3DLoad, DoomUdmf, DoomGldefs, DoomAcs, DoomSoundSeq, DoomTerrain;
 
 function DataPath(const Name: String): String;
@@ -449,7 +449,11 @@ begin
     AssertEquals('scroller time', 100, D.Actions[2].Duration);
     AssertTrue('fader out', (D.Actions[3].Kind = ikFader) and not D.Actions[3].FadeIn);
     AssertTrue('wiper', D.Actions[4].Kind = ikWiper);
-    AssertEquals('linked one', 1, Length(IntermissionByName('TestEnd2').Actions));
+    AssertEquals('wipe type', 'Crossfade', D.Actions[4].WipeType);
+    AssertEquals('linked one', 3, Length(IntermissionByName('TestEnd2').Actions));
+    AssertEquals('its burn', 'Burn', IntermissionByName('TestEnd2').Actions[1].WipeType);
+    AssertTrue('wipe names', (WipeKindOf('burn') = wkBurn) and (WipeKindOf('Fade') = wkCrossfade) and
+      (WipeKindOf('melt') = wkMelt) and (WipeKindOf('Other') = wkMelt));
     { A later block replaces an earlier one; Cast blocks make one action;
       EndTitle goes to the title; an unknown action is reported. }
     List := TMapInfoList.Create(true);

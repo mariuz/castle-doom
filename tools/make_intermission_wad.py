@@ -8,8 +8,8 @@ E1M1's cluster exit text comes first, then "TestEnd": TITLEPIC with
 M_NGAME drawn over it for 2 seconds (D_VICTOR), a text screen typed from
 the INTRTEXT lump at (20, 40) on the tiled FLOOR4_8 flat (until a key),
 CREDIT scrolling left to HELP1 (after 10 tics, over 70, for 100 tics), a
-fade of TITLEPIC to black (35 tics) and a wipe, then its Link
-"TestEnd2": CREDIT until a key. E1M2 ends with Doom's own
+fade of TITLEPIC to black (35 tics) and a crossfade, then its Link
+"TestEnd2": HELP1 for 50 tics, a burn and CREDIT until a key. E1M2 ends with Doom's own
 "Inter_Bunny".
 
 Usage: make_intermission_wad.py [OUTFILE]
@@ -74,13 +74,22 @@ intermission TestEnd
   }
   Wiper
   {
-    WipeType = Melt
+    WipeType = Crossfade
   }
   Link = TestEnd2
 }
 
 intermission TestEnd2
 {
+  Image
+  {
+    Background = "HELP1"
+    Time = -50
+  }
+  Wiper
+  {
+    WipeType = Burn
+  }
   Image
   {
     Background = "CREDIT"

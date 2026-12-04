@@ -244,7 +244,9 @@ type
     procedure AccelerateScreen;
     { Capture what is on screen now (for the melt). }
     function CaptureScreen: TDrawableImage;
-    procedure BeginWipe;
+    procedure BeginWipe(const Kind: TWipeKind = wkMelt);
+    { A wipe the finale asks for: capture its screen, then let it go on. }
+    procedure FinaleWipe;
     function DoomAngleFromCamera: Single;
   public
     { Set before starting the view. }
@@ -2822,11 +2824,18 @@ begin
   end;
 end;
 
-procedure TViewPlay.BeginWipe;
+procedure TViewPlay.BeginWipe(const Kind: TWipeKind);
 begin
-  FWipe.Start(CaptureScreen);
+  FWipe.Start(CaptureScreen, Kind);
   FWipeTicAccum := 0;
   FWipeSkipFrame := true;
+end;
+
+procedure TViewPlay.FinaleWipe;
+begin
+  if FFinaleScreen.WipeRequest = '' then Exit;
+  BeginWipe(WipeKindOf(FFinaleScreen.WipeRequest));
+  FFinaleScreen.WipeStarted;
 end;
 
 procedure TViewPlay.AccelerateScreen;
@@ -2834,6 +2843,7 @@ begin
   if FFinaleScreen.Exists then
   begin
     FFinaleScreen.Accelerate;
+    FinaleWipe;
     if FFinaleScreen.Done then FinishFinale;
   end else
   if FIntermissionScreen.Exists then
@@ -2972,6 +2982,13 @@ begin
       begin
         FIntermissionTicAccum := FIntermissionTicAccum - TicSeconds;
         FFinaleScreen.Tic;
+        { The finale composes nothing new until its old screen is
+          captured. }
+        if FFinaleScreen.WipeRequest <> '' then
+        begin
+          FinaleWipe;
+          Break;
+        end;
       end;
       if FFinaleScreen.Done then
         FinishFinale;
