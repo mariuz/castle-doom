@@ -91,6 +91,13 @@ L = several days). Items inside a section are in suggested order.
   `weapon-switch` (goldens), `weapon-switch-vanilla`, unit test
   `TestWeaponChains`.
 
+- The ready frames' code pointers (`TDoomWorld.RunReadyFrame`): the
+  chainsaw's idle DSSAWIDL from A_WeaponReady in S_SAW, and DeHackEd
+  ready frames with other pointers (A_WeaponSound, flashes, attacks)
+  run when the frame starts; jumping pointers are skipped.
+  `tools/testdata/weaponready.deh`; autotests `weapon-ready` (goldens),
+  `weapon-ready-vanilla`, unit test `TestWeaponChains`.
+
 - MAPINFO's `intermission` blocks (`DoomMapInfo.ReadIntermission`,
   `TDoomFinale`'s `fsSequence`): Image, TextScreen, Scroller, Fader,
   Wiper, GotoTitle and Cast actions with backgrounds (patches or tiled
@@ -1879,18 +1886,18 @@ play.
 
 ## Suggested next three
 
-1. The chainsaw's idle and the weapons' sounds from the state table (S):
-   A_WeaponReady's DSSAWIDL while the chainsaw is up, and DeHackEd
-   weapons whose ready frames carry other pointers (`DoomWorld`
-   `SetReadyFrame`, `WeaponAction`).
-2. Sound options (S): the channel count (Doom's 1..8, Boom's up to 32)
+1. Sound options (S): the channel count (Doom's 1..8, Boom's up to 32)
    and Doom's random pitch shifts (vanilla 1.2's `snd_pitchshift`)
    in the F4 page and `settings.json` (`DoomSound`, `GameSettings`,
    `DoomMenu`).
-3. Wipe options (S): the screen melt between levels as a setting
+2. Wipe options (S): the screen melt between levels as a setting
    (Melt, Crossfade, Burn, none; ZDoom's `wipetype`) on the Video page
    and in `settings.json` (`GameSettings`, `TViewPlay.BeginWipe`,
    `DoomMenu`).
+3. Weapon lights at rest and DeHackEd's ready-frame jumps (S): A_Light
+   on a ready frame keeps its light, and A_ReFire / MBF21 jumps on ready
+   frames move the ready chain to their state (`DoomWorld`
+   `SetReadyFrame` keeps the frame by tic today).
 
 Mobile, the rest (testing on devices, the release signing keys) needs
 a device and the repository's secrets.

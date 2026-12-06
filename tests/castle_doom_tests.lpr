@@ -3597,6 +3597,27 @@ begin
     AssertEquals('second frame', 'SHTG', Seq.Sprites[1]);
     AssertTrue('only the first lowers', (Seq.Actions[0] = saLower) and (Seq.Actions[1] = saNone));
     AssertTrue('a loop', Seq.Loop);
+    { The chainsaw's idle: A_WeaponReady in S_SAW (67) and SAWB (68). }
+    Seq := WalkStates(Weapons[7].Ready, [Weapons[7].Up, Weapons[7].Down, Weapons[7].Attack]);
+    AssertTrue('A_WeaponReady in SAW', Seq.Actions[0] = saWeaponReady);
+    AssertEquals('S_SAW', 67, Seq.ActionStates[0]);
+    AssertEquals('S_SAWB', 68, Seq.ActionStates[1]);
+    { weaponready.deh: the pistol's ready loop gets a second frame with
+      A_WeaponSound (DSSWTCHN), the shotgun's ready frame A_ReFire. }
+    ClearDehackedFiles;
+    AddDehackedFile(StringReplace(Patch, 'weaponswitch', 'weaponready', []));
+    ApplyDehacked(W);
+    D := Weapons[1];
+    Seq := WalkStates(D.Ready, [D.Up, D.Down, D.Attack]);
+    AssertEquals('ready: two frames', 'AB', Seq.Frames);
+    AssertEquals('6 tics', 6, Seq.Tics[1]);
+    AssertTrue('A_WeaponSound', Seq.Actions[1] = saWeaponSound);
+    AssertEquals('on frame 763', 763, Seq.ActionStates[1]);
+    AssertEquals('DSSWTCHN', 'DSSWTCHN', SoundName(StateArg(763, 0, 0)));
+    AssertTrue('a ready loop', Seq.Loop);
+    D := Weapons[2];
+    Seq := WalkStates(D.Ready, [D.Up, D.Down, D.Attack]);
+    AssertTrue('the shotgun''s A_ReFire', Seq.Actions[0] = saReFire);
     ClearDehackedFiles;
     ApplyDehacked(W);
   finally

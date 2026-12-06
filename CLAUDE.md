@@ -840,7 +840,13 @@ Weapon changes: the log says `Weapon: Lowered PISG in 16 tics` and
 `Raised SHTG in 16 tics`; `-deh tools/testdata/weaponswitch.deh` makes
 the pistol rise in 31 tics as PISG B and go down as the shotgun's sprite
 in a two-frame loop (autotests `weapon-switch` with goldens,
-`weapon-switch-vanilla`, unit test `TestWeaponChains`).
+`weapon-switch-vanilla`, unit test `TestWeaponChains`). Ready frames:
+the chainsaw logs `Weapon: SAWG ready: DSSAWIDL every 8 tics` (with
+`SOUNDLOG`, `DSSAWIDL replaces DSSAWIDL` each cycle); `-deh
+tools/testdata/weaponready.deh` gives the pistol a PISG B ready frame
+with A_WeaponSound (`PISG ready frame 763 runs A_WeaponSound every 12
+tics`) and the shotgun's a skipped A_ReFire (autotests `weapon-ready`
+with goldens, `weapon-ready-vanilla`).
 BEX renames: `-deh tools/testdata/bex-rename.deh` draws the imp with
 POSS (`[SPRITES] TROO = POSS`) and swaps the pistol's and shotgun's
 sounds (`[SOUNDS]`; log `DeHackEd: bex-rename.deh: sprite TROO is now

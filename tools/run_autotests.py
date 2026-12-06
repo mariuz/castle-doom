@@ -1047,6 +1047,18 @@ TESTS = [
       r'Weapon: Raised SHTG in 16 tics', r'Weapon: Raised SAWG in 16 tics'],
      ['-deh', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'testdata', 'weaponswitch.deh'), '--fixed-step'],
      None),
+    ('weapon-ready', 'E1M1', 'Y,K,SOUNDLOG,C:8,W:1.5,C:2,W:1.5,S,W:0.17,S,C:3,W:1.2,X,W:1.5,Q',
+     [r'Weapon: Raised SAWG in 16 tics', r'Weapon: SAWG ready: DSSAWIDL every 8 tics',
+      r'Sound: DSSAWIDL replaces DSSAWIDL \(the same origin\)',
+      r'Weapon: PISG ready frame 763 runs A_WeaponSound every 12 tics',
+      r'Mbf21: Weapon: A_WeaponSound, DSSWTCHN',
+      r'Weapon: SHTG ready frame 18: A_ReFire skipped \(it jumps to other frames\)'],
+     ['-deh', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'testdata', 'weaponready.deh'), '--fixed-step'],
+     None),
+    ('weapon-ready-vanilla', 'E1M1', 'Y,K,SOUNDLOG,C:8,W:1.5,X,W:1,C:2,W:1.5,Q',
+     [r'Weapon: SAWG ready: DSSAWIDL every 8 tics', r'Sound: DSSAWFUL replaces DSSAWIDL',
+      r'!Weapon: PISG ready'],
+     ['--fixed-step'], None),
     ('weapon-switch-vanilla', 'E1M1', 'Y,W:1,K,C:3,W:1.5,Q',
      [r'Weapon: Raised PISG in 16 tics', r'Weapon: Lowered PISG in 16 tics', r'Weapon: Raised SHTG in 16 tics'],
      ['--fixed-step'], None),
@@ -1877,6 +1889,7 @@ GOLDEN_MAX_CHANGED = 0.015
 # map loads, and the moving scenes of the tests run with --fixed-step
 # (one tic a frame, a fixed random seed).
 GOLDEN = [
+    'weapon-ready_1.png', 'weapon-ready_2.png',
     'weapon-switch_1.png', 'weapon-switch_2.png', 'weapon-switch_3.png', 'weapon-switch_4.png',
     'intermission_1.png', 'intermission_2.png', 'intermission_3.png', 'intermission_4.png',
     'intermission_5.png', 'intermission_6.png', 'intermission_7.png', 'intermission_8.png',

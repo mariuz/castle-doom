@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- The chainsaw idles with its sound (DSSAWIDL every 8 tics, from A_WeaponReady in its first
+  ready frame, as in Doom), and DeHackEd weapons whose ready frames carry other code pointers
+  (a sound, a flash, an attack) run them each time the frame comes; pointers that jump to other
+  frames there are skipped and logged.
 - Finale wipes: the story text melts into the end picture, the bunny or the cast call as in Doom,
   and a MAPINFO intermission's `Wiper` melts, crossfades or burns (a dissolve) to its next screen.
 - Doom's eight sound channels: at most eight sounds play at once, a new one taking the channel of

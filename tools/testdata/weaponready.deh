@@ -1,0 +1,24 @@
+Patch File for DeHackEd v3.0
+# Ready frames with other code pointers (tools/testdata/weaponready.deh):
+# the pistol at rest alternates PISG A (frame 10, A_WeaponReady) and
+# PISG B (frame 763, one of Keen's, free in Doom 1) for 6 tics each, and
+# frame 763 plays DSSWTCHN (sound 23) through MBF21's A_WeaponSound;
+# the shotgun's ready frame (18) gets A_ReFire, which jumps and is
+# skipped. Read by the weapon-ready autotest and TestWeaponChains.
+Doom version = 2021
+Patch format = 6
+
+Frame 10
+Duration = 6
+Next frame = 763
+
+Frame 763
+Sprite number = 3
+Sprite subnumber = 1
+Duration = 6
+Next frame = 10
+Args1 = 23
+
+[CODEPTR]
+FRAME 763 = A_WeaponSound
+FRAME 18 = A_ReFire

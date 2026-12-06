@@ -250,6 +250,9 @@ type
     FWeaponJump: Integer;
     { MBF21's NOAUTOFIRE: the held trigger waits for a release. }
     FNoAutofire: Boolean;
+    { The ready frames' sounds and code pointers were logged since the
+      weapon came up (once, not every cycle). }
+    FReadyLogged: Boolean;
     { Demos (DoomDemo): the recorder or the player (the view owns them),
       the world's own random numbers while one runs, and the last
       checksum a replayed tic made. }
@@ -551,6 +554,7 @@ type
     procedure BuildWeaponSeqs;
     function StepWeaponSwitch(const Seq: TFrameSeq; const Lowering: Boolean): Boolean;
     procedure SetReadyFrame;
+    procedure RunReadyFrame(const Seq: TFrameSeq; const I, Total: Integer);
     function Random1(const N: Integer): Integer;
     { System.Random, or the demo's own stream while a demo records or
       plays (other code draws System.Random too, at frame times). }
@@ -3105,10 +3109,58 @@ begin
     begin
       Player.WeaponFrame := Seq.Frames[I + 1];
       Player.WeaponSprite := Seq.Sprites[I];
+      { A frame's code pointer runs when the frame starts (a looping
+        chain; one that ends stays on its last frame). }
+      if Seq.Loop and (T = 0) then
+        RunReadyFrame(Seq, I, Total);
       Exit;
     end;
     T := T - Max(1, Seq.Tics[I]);
   end;
+end;
+
+{ A ready frame's code pointer: A_WeaponReady plays the chainsaw's idle
+  sound in S_SAW (vanilla checks that state and the chainsaw only, so
+  SAWB is silent and the saw idles every 8 tics); a DeHackEd weapon's
+  ready frame may carry other pointers (A_WeaponSound, A_GunFlash, an
+  attack...), which run as the attack frames' do. Pointers that jump
+  to other states need the attack frames and are skipped. }
+procedure TDoomWorld.RunReadyFrame(const Seq: TFrameSeq; const I, Total: Integer);
+const
+  StateSaw = 67;
+var
+  Action: TStateAction;
+  State: Integer;
+begin
+  if Player.Dead then Exit;
+  Action := Seq.Actions[I];
+  State := Seq.ActionStates[I];
+  case Action of
+    { The light is the attack frames' (cleared at rest). }
+    saNone, saLower, saRaise, saLight0, saLight1, saLight2: ;
+    saWeaponReady:
+      if (Player.Weapon = wpChainsaw) and (State = StateSaw) then
+      begin
+        if not FReadyLogged then
+          WritelnLog('Weapon', '%s ready: DSSAWIDL every %d tics', [WeaponSprite(Player.Weapon), Total]);
+        FSounds.PlayOwn('DSSAWIDL');
+      end;
+    saReFire, saCheckReload, saWeaponJump, saRefireTo, saCheckAmmo, saGunFlashTo:
+      if not FReadyLogged then
+        WritelnLog('Weapon', '%s ready frame %d: %s skipped (it jumps to other frames)',
+          [WeaponSprite(Player.Weapon), State, ActionNames[Action]]);
+    else
+      begin
+        if not FReadyLogged then
+          WritelnLog('Weapon', '%s ready frame %d runs %s every %d tics',
+            [WeaponSprite(Player.Weapon), State, ActionNames[Action], Total]);
+        WeaponAction(Action, State);
+      end;
+  end;
+  { Logged once per raise, after the first frame that does something
+    (the saw may come up in SAWB, which is silent). }
+  if (Action <> saNone) and ((Action <> saWeaponReady) or (State = StateSaw)) then
+    FReadyLogged := true;
 end;
 
 procedure TDoomWorld.UpdateWeaponAnimation;
@@ -3144,6 +3196,7 @@ begin
         if StepWeaponSwitch(FUpSeqs[Player.Weapon], false) then
         begin
           WritelnLog('Weapon', 'Raised %s in %d tics', [WeaponSprite(Player.Weapon), FTic - Player.SwitchStart + 1]);
+          FReadyLogged := false;
           Player.WeaponOffset := 0;
           Player.WeaponSwitch := 0;
           Player.SwitchFrame := 0;

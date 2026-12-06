@@ -1785,7 +1785,14 @@ loops), waits its tics, goes on (a looping chain starts over, the end of
 another finishes the move); a chain without those pointers moves 6 a
 tic. The log says `Weapon: Lowered PISG in 16 tics` / `Raised ...`. At
 rest the ready chain (`FReadySeqs`, "Bobbing frame") gives the frame by
-the level's tic (`SetReadyFrame`: the chainsaw's SAWG C / D).
+the level's tic (`SetReadyFrame`: the chainsaw's SAWG C / D). When a
+ready frame starts, `RunReadyFrame` runs its pointer: `A_WeaponReady`
+plays DSSAWIDL for the chainsaw in S_SAW only (state 67, as vanilla
+checks), other pointers go through `WeaponAction` like attack frames,
+and the ones that jump (`A_ReFire`, `A_CheckReload`, MBF21's jumps)
+are skipped; the log says `Weapon: SAWG ready: DSSAWIDL every 8 tics`
+or `PISG ready frame 763 runs A_WeaponSound every 12 tics` once per
+raise. Lights on ready frames are ignored (the light is the attack's).
 
 The screen melt (`doomwipe.pas`, `f_wipe.c`): `TViewPlay.BeginWipe` renders
 the old screen into a GPU texture and keeps it there: a `TDrawableImage` of
