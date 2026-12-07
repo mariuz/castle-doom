@@ -150,6 +150,8 @@ what is still missing, prioritized; [CLAUDE.md](CLAUDE.md) has build, test and c
 - Photo mode: `O` (gamepad Y, touch PHOTO) pauses the game, hides the HUD and lets the camera fly
   through the level; `E` lets the game run behind it, `+`/`-` zoom, `[`/`]` tilt, `F5` saves a
   screenshot without the HUD, `O` or Esc returns to the player.
+- Sound options: Options -> Sound Volume (or F4) sets the number of sound channels (Doom's 8,
+  1 to 32) and turns on Doom 1.2's random pitch shifts.
 - Closed captions: Options -> Sound Volume -> Captions (or F4) shows a line for each sound heard ("Door opens, ahead",
   "Serpentipede sees you, left") under the messages.
 - Gamma correction: `F11` (or Options -> Brightness) brightens the dark parts in Doom's five
@@ -228,7 +230,7 @@ Keys: `WASD`/arrows move, `Shift` run, mouse look, left mouse / `Ctrl` fire,
 `J` music on/off, `F4` sound / music volume, `Tab` automap (`+`/`-`/wheel zoom, `G` grid, `I` reveal all),
 `F2`/`F3` save/load menu, `F6`/`F9` quick save/load, `L` level statistics, `F11` gamma correction (5 levels, also Options -> Brightness), `O` photo mode, `N`/`P` next/previous map,
 `F5` screenshot, `F8` the engine's inspector (the map, every thing and the game state by name; its `F9` selects the monster under the crosshair), `H` help, `Esc` Doom's menu over the paused game
-(Options: end game, messages, mouse sensitivity, sound volume and captions, video, brightness; `Esc` again or a click beside
+(Options: end game, messages, mouse sensitivity, sound volume, channels, pitch shifts and captions, video, brightness; `Esc` again or a click beside
 the items resumes; in the browser, Esc releasing the mouse opens it the same way, and a
 "click to look around" prompt shows until a click captures the mouse again). These are the
 default keys: the title screen's Options -> Controls... rebinds moving, turning, running,

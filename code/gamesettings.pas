@@ -49,6 +49,10 @@ type
     ShowStats: Boolean;
     { Closed captions: a line per sound heard, with its direction. }
     Captions: Boolean;
+    { Sound channels (Doom's snd_channels, 1..MaxSoundChannels) and
+      Doom 1.2's random pitch shifts. }
+    SoundChannels: Integer;
+    PitchShift: Boolean;
     { Missiles, explosions and muzzle flashes light their surroundings
       (an option next to the vanilla look). }
     DynamicLights: Boolean;
@@ -90,6 +94,8 @@ type
 
 const
   MaxVolume = 15;
+  { Boom's limit (Doom's own setup offers 1..8). }
+  MaxSoundChannels = 32;
   MinFieldOfView = 60;
   MaxFieldOfView = 120;
   MinUiScale = 50;
@@ -186,6 +192,8 @@ procedure SetBestTime(const Key: String; const Seconds: Integer);
   mix the game always had: effects at full volume, music at half. }
 function SfxGain: Single;
 function MusicGain: Single;
+{ The sound options for the log ("8 channels, pitch shifts off"). }
+function SoundSummary: String;
 { TCastleWalkNavigation.MouseLook*Sensitivity for the mouse sensitivity. }
 function MouseLookSensitivity: Single;
 
@@ -516,6 +524,8 @@ begin
   Settings.MouseLook := true;
   Settings.MouseSensitivity := 5;
   Settings.ShowMessages := true;
+  Settings.SoundChannels := 8;
+  Settings.PitchShift := false;
   Settings.FieldOfView := 90;
   Settings.Fullscreen := false;
   Settings.UiScale := 100;
@@ -746,6 +756,8 @@ begin
     Settings.ShowMessages := J.Get('showMessages', Settings.ShowMessages);
     Settings.ShowStats := J.Get('showStats', Settings.ShowStats);
     Settings.Captions := J.Get('captions', Settings.Captions);
+    Settings.SoundChannels := Clamped(J.Get('soundChannels', Settings.SoundChannels), 1, MaxSoundChannels);
+    Settings.PitchShift := J.Get('pitchShift', Settings.PitchShift);
     Settings.DynamicLights := J.Get('dynamicLights', Settings.DynamicLights);
     Settings.SmoothLight := J.Get('smoothLight', Settings.SmoothLight);
     Settings.Gamma := Clamped(J.Get('gamma', Settings.Gamma), 0, MaxGamma);
@@ -776,6 +788,7 @@ begin
     Settings.SfxVolume, Settings.MusicVolume, BoolToStr(Settings.MusicOn, 'on', 'off'),
     BoolToStr(Settings.Diminish, 'on', 'off'), BoolToStr(Settings.MouseLook, 'on', 'off')]);
   WritelnLog('Settings', VideoSummary);
+  WritelnLog('Settings', 'Sound: %s', [SoundSummary]);
   WritelnLog('Settings', KeysSummary);
   WritelnLog('Settings', MouseSummary);
   WritelnLog('Settings', TouchSummary);
@@ -798,6 +811,8 @@ begin
     J.Add('showMessages', Settings.ShowMessages);
     J.Add('showStats', Settings.ShowStats);
     J.Add('captions', Settings.Captions);
+    J.Add('soundChannels', Settings.SoundChannels);
+    J.Add('pitchShift', Settings.PitchShift);
     J.Add('dynamicLights', Settings.DynamicLights);
     J.Add('smoothLight', Settings.SmoothLight);
     J.Add('gamma', Settings.Gamma);
@@ -822,6 +837,11 @@ begin
   finally
     FreeAndNil(J);
   end;
+end;
+
+function SoundSummary: String;
+begin
+  Result := Format('%d channels, pitch shifts %s', [Settings.SoundChannels, Iff(Settings.PitchShift, 'on', 'off')]);
 end;
 
 function SfxGain: Single;

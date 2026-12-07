@@ -825,6 +825,16 @@ TESTS = [
     ('captions-menu', 'E1M1',
      'W:0.5,KEY:ESCAPE,KEY:DOWN,KEY:ENTER,KEY:DOWN,KEY:DOWN,KEY:DOWN,KEY:ENTER,KEY:DOWN,KEY:DOWN,KEY:ENTER,W:0.3,S,KEY:ESCAPE,KEY:ESCAPE,KEY:ESCAPE,W:0.3,G:480:712,A:0,U,W:0.3,Q',
      [r'Settings: Captions on', r'Caption: Door opens, ahead'], [], lambda config: check_captions(config)),
+    ('sound-options', 'E1M1',
+     'Y,SOUNDLOG,CHANNELS:2,PITCHSHIFT,P:3001:150,T:120,P:3001:150,T:120,P:3001:150,W:1,SOUNDMENU,W:0.3,S,Q',
+     [r'Settings: Sound: 2 channels, pitch shifts off', r'Settings: Sound: 2 channels, pitch shifts on',
+      r'Sound: DSBGSIT1 pitch \d+ \(x[01]\.\d+\)',
+      r'Sound: DSBGSIT1 \(priority 98\) takes the channel of DSBGSIT1'],
+     ['--fixed-step'], lambda config: check_sound_options(config, 2, True)),
+    ('sound-options-menu', 'E1M1',
+     'W:0.5,KEY:ESCAPE,KEY:DOWN,KEY:ENTER,KEY:DOWN,KEY:DOWN,KEY:DOWN,KEY:ENTER,KEY:DOWN,KEY:DOWN,KEY:DOWN,'
+     'KEY:RIGHT,KEY:RIGHT,KEY:RIGHT,KEY:RIGHT,KEY:DOWN,KEY:ENTER,W:0.3,S,KEY:ESCAPE,KEY:ESCAPE,KEY:ESCAPE,W:0.3,Q',
+     [r'Settings: Sound: 12 channels, pitch shifts on'], [], lambda config: check_sound_options(config, 12, True)),
     ('photo-mode', 'E1M1',
      'Y,W:0.5,S,SAVE:1,PHOTO,W:0.5,S,LOOK:20,F:2,W:3.5,S,KEY:O,W:0.3,S,SAVE:2,Q',
      [r'Photo: Photo mode on at \(-416, 256, 40\), the game is paused',
@@ -1515,6 +1525,13 @@ def check_captions(config):
     assert s['captions'] is True, 'captions: %s' % s['captions']
 
 
+def check_sound_options(config, channels, pitch):
+    with open(os.path.join(config, 'castle-doom', 'settings.json')) as f:
+        s = json.load(f)
+    assert s['soundChannels'] == channels, 'soundChannels: %s' % s['soundChannels']
+    assert s['pitchShift'] is pitch, 'pitchShift: %s' % s['pitchShift']
+
+
 def check_gamma(config, level):
     """The gamma level saved: five F11 presses go around to 0, two steps
     of the Options page's slider give 2."""
@@ -1889,7 +1906,7 @@ GOLDEN_MAX_CHANGED = 0.015
 # map loads, and the moving scenes of the tests run with --fixed-step
 # (one tic a frame, a fixed random seed).
 GOLDEN = [
-    'weapon-ready_1.png', 'weapon-ready_2.png',
+    'weapon-ready_1.png', 'weapon-ready_2.png', 'sound-options_1.png', 'sound-options-menu_1.png',
     'weapon-switch_1.png', 'weapon-switch_2.png', 'weapon-switch_3.png', 'weapon-switch_4.png',
     'intermission_1.png', 'intermission_2.png', 'intermission_3.png', 'intermission_4.png',
     'intermission_5.png', 'intermission_6.png', 'intermission_7.png', 'intermission_8.png',

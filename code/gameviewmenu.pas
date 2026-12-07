@@ -613,6 +613,8 @@ begin
       FSounds := TDoomSounds.Create(FWad);
       FMusic := TDoomMusic.Create(FWad);
       FSounds.Volume := SfxGain;
+      FSounds.MaxChannels := Settings.SoundChannels;
+      FSounds.PitchShift := Settings.PitchShift;
       FMusic.Volume := MusicGain;
       FMusic.Enabled := Settings.MusicOn;
     except
@@ -1328,7 +1330,12 @@ begin
       UpdateVolumeLabels;
       UpdateVideoLabels;
       ApplyWindowSettings;
-      if FSounds <> nil then FSounds.Volume := SfxGain;
+      if FSounds <> nil then
+      begin
+        FSounds.Volume := SfxGain;
+        FSounds.MaxChannels := Settings.SoundChannels;
+        FSounds.PitchShift := Settings.PitchShift;
+      end;
       if FMusic <> nil then FMusic.Volume := MusicGain;
     end else
       FWadsLabel.Caption := UriDisplay(Url) + ' is not a Castle DOOM save bundle';

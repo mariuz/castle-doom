@@ -1509,6 +1509,15 @@ each positional sound's volume and separation (`Sound: DSDOROPN at
 played`) and the channels (`DSPISTOL replaces DSPISTOL (the same
 origin)`, `DSBGSIT1 (priority 98) takes the channel of DSBGSIT1
 (priority 98)`, `... not played: 8 channels hold better sounds`).
+The channel count and pitch shifts are options (`Settings.SoundChannels`
+1..32, `Settings.PitchShift`; the F4 page's CHANNELS and PITCH SHIFT,
+`TViewPlay.SetSoundOptions`, log `Settings: Sound: 8 channels, pitch
+shifts off`). `DoomPitch` is Doom 1.2's rule (128 = unchanged: the saw's
+sounds 128 + 8 - (R and 15), DSITEMUP / DSTINK none, the rest 128 + 16 -
+(R and 31)) on the sounds' own random numbers (M_Random's role: the
+world's and the demos' are untouched); the playing sound's `Pitch` is
+pitch / 128, as Chocolate Doom resamples, and the channel ends that much
+sooner or later (`SOUNDLOG` logs `DSPISTOL pitch 140 (x1.094)`).
 
 Closed captions: both calls report the sound through `OnPlay` (lump,
 emitter or nil). `TViewPlay.SoundPlayed` turns it into a line with

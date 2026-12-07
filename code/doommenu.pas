@@ -112,6 +112,9 @@ type
     MessagesOn: Boolean;
     { Closed captions on / off (the sound page, in the HU font). }
     CaptionsOn: Boolean;
+    { Sound channels 1..32 and Doom 1.2's pitch shifts (the sound page). }
+    SoundChannels: Integer;
+    PitchShiftOn: Boolean;
     { Brightness: Doom's gamma correction level 0..4 (Options page). }
     Gamma: Integer;
     { The Video page (not in Doom: drawn in the HU font): field of view
@@ -442,6 +445,10 @@ begin
     MessagesOn := not MessagesOn
   else if Item = 'T:CAPTIONS' then
     CaptionsOn := not CaptionsOn
+  else if Item = 'T:CHANNELS' then
+    SoundChannels := Max(1, Min(32, SoundChannels + Delta))
+  else if Item = 'T:PITCH SHIFT' then
+    PitchShiftOn := not PitchShiftOn
   else if Item = 'T:BRIGHTNESS' then
     Gamma := Max(0, Min(4, Gamma + Delta))
   else if Item = 'T:FIELD OF VIEW' then
@@ -523,7 +530,7 @@ begin
     mpMain: Result := Length(FMainItems);
     mpReadThis1, mpReadThis2: Result := 1;
     mpOptions: Result := 8;
-    mpSound: Result := 5;
+    mpSound: Result := 7;
     mpVideo: Result := {$ifdef WASI} 8 {$else} 9 {$endif};
     mpCustom: Result := 9;
     mpPwads: Result := CustomPwadNames.Count + 2;
@@ -542,7 +549,8 @@ const
     thermometers' (not selectable). }
   OptionItems: array [0..7] of String = ('M_ENDGAM', 'M_MESSG', 'M_MSENS', '', 'M_SVOL', 'T:VIDEO',
     'T:BRIGHTNESS', '');
-  SoundItems: array [0..4] of String = ('M_SFXVOL', '', 'M_MUSVOL', '', 'T:CAPTIONS');
+  SoundItems: array [0..6] of String = ('M_SFXVOL', '', 'M_MUSVOL', '', 'T:CAPTIONS', 'T:CHANNELS',
+    'T:PITCH SHIFT');
   { Items named 'T:...' are drawn as text (no patch for them in Doom). }
   {$ifdef WASI}
   VideoItems: array [0..7] of String = ('T:FIELD OF VIEW', '', 'T:UI SCALE', '', 'T:RESOLUTION', '',
@@ -586,7 +594,8 @@ begin
     mpEpisode, mpSkill: begin X := 48; Y := 63; end;
     mpLoad, mpSave: begin X := 80; Y := 54; end;
     mpOptions: begin X := 60; Y := 37; end;
-    mpSound: begin X := 80; Y := 64; end;
+    { Two rows more than Doom's page: 16 higher, clear of the status bar. }
+    mpSound: begin X := 80; Y := 48; end;
     { Nine rows of VideoRowHeight: the last one stays above the status
       bar. }
     mpVideo: begin X := 60; Y := 32; end;
@@ -797,7 +806,7 @@ begin
       else if ItemName = 'T:VIDEO' then
         OpenPage(mpVideo);
     mpSound:
-      if ItemName = 'T:CAPTIONS' then
+      if (ItemName = 'T:CAPTIONS') or (ItemName = 'T:CHANNELS') or (ItemName = 'T:PITCH SHIFT') then
         ChangeSlider(1);
     mpVideo:
       if (ItemName = 'T:FULLSCREEN') or (ItemName = 'T:V-SYNC') or (ItemName = 'T:FRAME RATE') or
@@ -1216,10 +1225,12 @@ begin
     mpSound:
       begin
         { M_DrawSound }
-        DrawPatch('M_SVOL', 60, 38);
+        DrawPatch('M_SVOL', 60, 22);
         DrawThermo(Img, X, Y + LineHeight * 1, 16, SfxVolume);
         DrawThermo(Img, X, Y + LineHeight * 3, 16, MusicVolume);
         DrawDoomText(FGraphics, Img, X + 100, Y + LineHeight * 4 + 4, Iff(CaptionsOn, 'ON', 'OFF'));
+        DrawDoomText(FGraphics, Img, X + 100, Y + LineHeight * 5 + 4, IntToStr(SoundChannels));
+        DrawDoomText(FGraphics, Img, X + 100, Y + LineHeight * 6 + 4, Iff(PitchShiftOn, 'ON', 'OFF'));
       end;
     mpVideo:
       begin

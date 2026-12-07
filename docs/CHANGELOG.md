@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Sound options: the number of sound channels (Doom's 8, from 1 up to Boom's 32) and Doom 1.2's
+  random pitch shifts, on the Sound Volume page (F4) and in `settings.json`
+  (`soundChannels`, `pitchShift`). The page moved up a little to make room.
 - The chainsaw idles with its sound (DSSAWIDL every 8 tics, from A_WeaponReady in its first
   ready frame, as in Doom), and DeHackEd weapons whose ready frames carry other code pointers
   (a sound, a flash, an attack) run them each time the frame comes; pointers that jump to other

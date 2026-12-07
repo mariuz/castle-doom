@@ -3243,6 +3243,16 @@ begin
   AssertEquals('teleport', 32, SoundPriority('dstelept'));
   AssertEquals('posact', 120, SoundPriority('DSPOSACT'));
   AssertEquals('a lump of no sound', 64, SoundPriority('DSNOSUCH'));
+  { Doom 1.2's pitch shifts: the saw 128 + 8 - (R and 15), the pickups
+    none, the rest 128 + 16 - (R and 31). }
+  AssertEquals('saw, R 0', 136, DoomPitch('DSSAWIDL', 0));
+  AssertEquals('saw, R 15', 121, DoomPitch('dssawful', 15));
+  AssertEquals('saw, R 16 = R 0', 136, DoomPitch('DSSAWHIT', 16));
+  AssertEquals('item pickup', 128, DoomPitch('DSITEMUP', 200));
+  AssertEquals('tink', 128, DoomPitch('DSTINK', 7));
+  AssertEquals('pistol, R 0', 144, DoomPitch('DSPISTOL', 0));
+  AssertEquals('pistol, R 31', 113, DoomPitch('DSPISTOL', 31));
+  AssertEquals('pistol, R 255', 113, DoomPitch('DSPISTOL', 255));
   W := TDoomWad.Create(WadUrl('freedoom1.wad'));
   Sounds := TDoomSounds.Create(W);
   try
@@ -3265,6 +3275,15 @@ begin
     Sounds.Play('DSDOROPN');
     Sounds.Play('DSDOROPN');
     AssertEquals('and two without an origin', 3, Sounds.ChannelCount);
+    { Fewer channels (the sound options): the next sound takes one. }
+    Sounds.Advance(5);
+    Sounds.MaxChannels := 2;
+    Sounds.PitchShift := true;
+    for I := 1 to 4 do
+      Sounds.Play('DSDOROPN');
+    AssertEquals('two channels', 2, Sounds.ChannelCount);
+    Sounds.Advance(5);
+    AssertEquals('pitched sounds end too', 0, Sounds.ChannelCount);
   finally
     FreeAndNil(Sounds);
     FreeAndNil(W);

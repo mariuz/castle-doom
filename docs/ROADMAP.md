@@ -82,6 +82,11 @@ L = several days). Items inside a section are in suggested order.
   `VanillaSoundPriorities`), each channel busy for its DMX length in
   game time. Autotest `sound-channels`, unit test `TestSoundChannels`.
 
+- Sound options: the channel count (1..32) and Doom 1.2's random pitch
+  shifts on the F4 page and in `settings.json` (`DoomSound.DoomPitch`,
+  `TViewPlay.SetSoundOptions`). Autotests `sound-options` (golden),
+  `sound-options-menu` (golden), unit test `TestSoundChannels`.
+
 - The weapons' select / deselect / ready chains from the state table
   (`TDoomWorld.StepWeaponSwitch`, `SetReadyFrame`): DeHackEd's "Select
   frame", "Deselect frame" and "Bobbing frame" chains give the sprites
@@ -1886,18 +1891,18 @@ play.
 
 ## Suggested next three
 
-1. Sound options (S): the channel count (Doom's 1..8, Boom's up to 32)
-   and Doom's random pitch shifts (vanilla 1.2's `snd_pitchshift`)
-   in the F4 page and `settings.json` (`DoomSound`, `GameSettings`,
-   `DoomMenu`).
-2. Wipe options (S): the screen melt between levels as a setting
+1. Wipe options (S): the screen melt between levels as a setting
    (Melt, Crossfade, Burn, none; ZDoom's `wipetype`) on the Video page
    and in `settings.json` (`GameSettings`, `TViewPlay.BeginWipe`,
    `DoomMenu`).
-3. Weapon lights at rest and DeHackEd's ready-frame jumps (S): A_Light
+2. Weapon lights at rest and DeHackEd's ready-frame jumps (S): A_Light
    on a ready frame keeps its light, and A_ReFire / MBF21 jumps on ready
    frames move the ready chain to their state (`DoomWorld`
    `SetReadyFrame` keeps the frame by tic today).
+3. Sound options, the rest (S): the title screen's Options panel
+   (`GameViewMenu`) shows only the volumes; the channels and pitch
+   shifts belong there too, and a mono / reversed-stereo switch
+   (Doom's `snd_sfxdevice` swap) next to them.
 
 Mobile, the rest (testing on devices, the release signing keys) needs
 a device and the repository's secrets.

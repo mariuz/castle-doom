@@ -836,6 +836,13 @@ Doom's eight channels: `DSPISTOL replaces DSPISTOL (the same origin)`
 the channel of DSBGSIT1 (priority 98)` (ten imps spawned around the
 start; autotest `sound-channels`, unit test `TestSoundChannels`). There is no sound
 device in the cloud container, so only the numbers are tested there.
+Sound options: `CHANNELS:n` (1..32) and `PITCHSHIFT` in a demo change
+and save `Settings.SoundChannels` / `PitchShift` (`settings.json`'s
+`soundChannels`, `pitchShift`; F4's CHANNELS and PITCH SHIFT rows); the
+log says `Settings: Sound: 2 channels, pitch shifts on` and, with
+`SOUNDLOG`, `Sound: DSBGSIT1 pitch 116 (x0.906)` per shifted sound
+(autotests `sound-options`, `sound-options-menu` with goldens, unit
+test `TestSoundChannels`).
 Weapon changes: the log says `Weapon: Lowered PISG in 16 tics` and
 `Raised SHTG in 16 tics`; `-deh tools/testdata/weaponswitch.deh` makes
 the pistol rise in 31 tics as PISG B and go down as the shotgun's sprite

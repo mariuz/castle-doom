@@ -180,6 +180,8 @@ type
     { TDoomSounds.OnPlay: a closed caption for the sound. }
     procedure SoundPlayed(const LumpName: String; const Emitter: TCastleTransform);
     procedure SetCaptions(const On: Boolean);
+    { The sound channels and pitch shifts (saved). }
+    procedure SetSoundOptions(const Channels: Integer; const PitchShift: Boolean);
     { Dynamic lights: the nearest missiles, explosions and muzzle flashes
       to the shader (Settings.DynamicLights), or none. }
     procedure UpdateDynamicLights;
@@ -845,6 +847,11 @@ begin
   end
   else if Cmd = 'CAPTIONS' then
     SetCaptions(not Settings.Captions)
+  else if Cmd = 'CHANNELS' then
+    { CHANNELS:n: the sound channels like the F4 page (saved). }
+    SetSoundOptions(Round(Arg), Settings.PitchShift)
+  else if Cmd = 'PITCHSHIFT' then
+    SetSoundOptions(Settings.SoundChannels, not Settings.PitchShift)
   else if Cmd = 'DIM' then
     DoomLightingInstance.Diminish := not DoomLightingInstance.Diminish
   else if Cmd = 'CLICKPROMPT' then
@@ -1786,6 +1793,19 @@ begin
   WritelnLog('Settings', 'Dynamic lights %s', [Iff(On, 'on', 'off')]);
 end;
 
+procedure TViewPlay.SetSoundOptions(const Channels: Integer; const PitchShift: Boolean);
+begin
+  Settings.SoundChannels := Clamped(Channels, 1, MaxSoundChannels);
+  Settings.PitchShift := PitchShift;
+  SaveSettings;
+  if Sounds <> nil then
+  begin
+    Sounds.MaxChannels := Settings.SoundChannels;
+    Sounds.PitchShift := Settings.PitchShift;
+  end;
+  WritelnLog('Settings', 'Sound: %s', [SoundSummary]);
+end;
+
 procedure TViewPlay.SetCaptions(const On: Boolean);
 begin
   Settings.Captions := On;
@@ -2305,6 +2325,8 @@ begin
   FSlotScreen.Gamma := Settings.Gamma;
   FSlotScreen.MessagesOn := Settings.ShowMessages;
   FSlotScreen.CaptionsOn := Settings.Captions;
+  FSlotScreen.SoundChannels := Settings.SoundChannels;
+  FSlotScreen.PitchShiftOn := Settings.PitchShift;
   FSlotScreen.VideoDynamicLights := Settings.DynamicLights;
   FSlotScreen.VideoSmoothLight := Settings.SmoothLight;
   FSlotScreen.VideoFieldOfView := Settings.FieldOfView;
@@ -2375,6 +2397,8 @@ begin
         Settings.ShowMessages := FSlotScreen.MessagesOn;
         if FSlotScreen.CaptionsOn <> Settings.Captions then
           SetCaptions(FSlotScreen.CaptionsOn);
+        if (FSlotScreen.SoundChannels <> Settings.SoundChannels) or (FSlotScreen.PitchShiftOn <> Settings.PitchShift) then
+          SetSoundOptions(FSlotScreen.SoundChannels, FSlotScreen.PitchShiftOn);
         if FSlotScreen.VideoDynamicLights <> Settings.DynamicLights then
           SetDynamicLightsOn(FSlotScreen.VideoDynamicLights);
         if FSlotScreen.VideoSmoothLight <> Settings.SmoothLight then

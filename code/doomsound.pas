@@ -54,6 +54,10 @@ type
     FTime: Double;
     FDurations: {$ifdef FPC}specialize{$endif} TDictionary<String, Single>;
     FMaxChannels: Integer;
+    FPitchShift: Boolean;
+    FPitchSeed: Cardinal;
+    { The pitch of a new sound: 1, or a random shift (PitchShift). }
+    function NextPitch(const LumpName: String): Single;
     procedure PlaceChannel(const C: TDoomSoundChannel);
     function Duration(const LumpName: String): Single;
     procedure PurgeChannels;
@@ -80,8 +84,12 @@ type
     procedure Advance(const SecondsPassed: Single);
     { Sounds playing now (busy channels). }
     function ChannelCount: Integer;
-    { Doom's snd_channels: 8. }
+    { Doom's snd_channels: 8 (1..8 in Doom's setup, up to 32 in Boom). }
     property MaxChannels: Integer read FMaxChannels write FMaxChannels;
+    { Doom 1.2's random pitch shifts (Chocolate Doom's snd_pitchshift):
+      the chainsaw's sounds up to half a step either way, most others
+      twice that, never the pickups' DSITEMUP / DSTINK. }
+    property PitchShift: Boolean read FPitchShift write FPitchShift;
     { A positional sound from a transform (an actor, a sector's sound
       origin), with Doom's falloff and separation (see the unit's comment).
       Not played when out of range of the listener. }
@@ -119,8 +127,15 @@ type
     Own: Boolean;
     Priority: Integer;
     EndTime: Double;
+    { 1, or the random shift (TDoomSounds.PitchShift). }
+    Pitch: Single;
     destructor Destroy; override;
   end;
+
+{ Doom 1.2's pitch (128 = unchanged) for a sound, given a random byte
+  (M_Random): the saw's sounds 128 + 8 - (R and 15), DSITEMUP and DSTINK
+  128, the rest 128 + 16 - (R and 31). }
+function DoomPitch(const LumpName: String; const R: Integer): Integer;
 
 { Doom's S_AdjustSoundParams: the volume (0..1 of the full one) and the
   separation (-0.75 left .. 0.75 right) of a sound at (SourceX, SourceY)
@@ -147,6 +162,19 @@ const
   BossMapFloor = 15 / 127;
   { How far from the listener a channel's transform is placed. }
   ChannelDistance = 16;
+
+function DoomPitch(const LumpName: String; const R: Integer): Integer;
+var
+  U: String;
+begin
+  U := UpperCase(LumpName);
+  if (U = 'DSSAWUP') or (U = 'DSSAWIDL') or (U = 'DSSAWFUL') or (U = 'DSSAWHIT') then
+    Result := 128 + 8 - (R and 15)
+  else if (U = 'DSITEMUP') or (U = 'DSTINK') then
+    Result := 128
+  else
+    Result := 128 + 16 - (R and 31);
+end;
 
 function DoomSoundParams(const ListenerX, ListenerY, ListenerAngle, SourceX, SourceY: Single;
   const BossMap: Boolean; out Volume, Separation: Single): Boolean;
@@ -262,6 +290,7 @@ begin
   FChannels := {$ifdef FPC}specialize{$endif} TObjectList<TDoomSoundChannel>.Create(true);
   FDurations := {$ifdef FPC}specialize{$endif} TDictionary<String, Single>.Create;
   FMaxChannels := 8;
+  FPitchSeed := 12345;
   RegisterUrlProtocol('doomsfx', {$ifdef FPC}@{$endif} ReadSfx, nil);
 end;
 
@@ -415,6 +444,21 @@ begin
   Result := false;
 end;
 
+function TDoomSounds.NextPitch(const LumpName: String): Single;
+var
+  P: Integer;
+begin
+  if not FPitchShift then Exit(1);
+  { Its own numbers (Doom's M_Random is not the game's P_Random): the
+    world's and the demos' stay as they are. }
+  FPitchSeed := FPitchSeed * 1103515245 + 12345;
+  P := DoomPitch(LumpName, (FPitchSeed shr 16) and 255);
+  { Chocolate Doom resamples by pitch / 128. }
+  Result := P / 128;
+  if FLogPositional and (P <> 128) then
+    WritelnLog('Sound', '%s pitch %d (x%.3f)', [UpperCase(LumpName), P, Result]);
+end;
+
 function TDoomSounds.NewChannel(const LumpName: String; const S: TCastleSound; const Emitter: TCastleTransform;
   const Own: Boolean): TDoomSoundChannel;
 begin
@@ -422,7 +466,8 @@ begin
   Result.LumpName := UpperCase(LumpName);
   Result.Own := Own;
   Result.Priority := SoundPriority(LumpName);
-  Result.EndTime := FTime + Duration(RenamedSound(LumpName));
+  Result.Pitch := NextPitch(LumpName);
+  Result.EndTime := FTime + Duration(RenamedSound(LumpName)) / Result.Pitch;
   if Emitter <> nil then
   begin
     Result.Emitter := Emitter;
@@ -442,6 +487,7 @@ begin
   C := NewChannel(LumpName, S, nil, false);
   C.Playing := TCastlePlayingSound.Create(nil);
   C.Playing.Sound := S;
+  C.Playing.Pitch := C.Pitch;
   SoundEngine.Play(C.Playing);
   if Assigned(FOnPlay) then FOnPlay(LumpName, nil);
 end;
@@ -457,6 +503,7 @@ begin
   C := NewChannel(LumpName, S, nil, true);
   C.Playing := TCastlePlayingSound.Create(nil);
   C.Playing.Sound := S;
+  C.Playing.Pitch := C.Pitch;
   SoundEngine.Play(C.Playing);
   if Assigned(FOnPlay) then FOnPlay(LumpName, nil);
 end;
@@ -535,6 +582,7 @@ begin
   C.Place.AddBehavior(Source);
   C.Playing := TCastlePlayingSoundSource.Create(nil);
   C.Playing.Sound := S;
+  C.Playing.Pitch := C.Pitch;
   PlaceChannel(C);
   Source.Play(TCastlePlayingSoundSource(C.Playing));
   if FLogPositional then
