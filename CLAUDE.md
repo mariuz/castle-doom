@@ -999,6 +999,12 @@ autotest only checks the library loads.
   (log `Graphics: Brightmap BMSTRIPE on texture BASE2`). UDMF light
   things: `udmf-look.wad` has a green point light, a magenta pulse and
   a subtractive one (log `Map: E1M1: 2 light things, 1 not supported`);
+  `WIPE:melt|crossfade|burn|none` in a demo sets the screen wipe
+  (`settings.json`'s `wipe`, Options -> Video -> SCREEN WIPE, the
+  page's last row: `KEY:UP` from the first; log `Settings: Screen wipe
+  crossfade`, `Wipe: Crossfade started`, or `Wipe: No wipe (the screen
+  wipe is off)`; autotests `wipe-options`, `wipe-menu` with goldens,
+  unit test `TestWipeStyles`).
   `SMOOTHLIGHT` in a demo toggles the smooth light mode
   (`settings.json`'s `smoothLight`, Options -> Video -> LIGHT MODE; log
   `Settings: Light mode smooth`; autotest `udmf-lights`).

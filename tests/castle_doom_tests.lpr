@@ -126,6 +126,7 @@ type
     procedure TestBestTimes;
     procedure TestGamma;
     procedure TestCaptions;
+    procedure TestWipeStyles;
     procedure TestDynamicLights;
     procedure TestCustomGamePage;
     procedure TestTouchControls;
@@ -3889,6 +3890,26 @@ begin
     FreeAndNil(L);
   end;
   AssertEquals('the gamma key', 'F11', KeyToStr(DefaultKeys[gaGamma, 0]));
+end;
+
+{ The screen wipe setting: names, the default and DoomWipe's kinds. }
+procedure TTestGamepad.TestWipeStyles;
+begin
+  AssertTrue('melt', WipeStyleOf('melt') = wsMelt);
+  AssertTrue('any case', WipeStyleOf('CrossFade') = wsCrossfade);
+  AssertTrue('burn', WipeStyleOf('burn') = wsBurn);
+  AssertTrue('none', WipeStyleOf('none') = wsNone);
+  AssertTrue('unknown keeps the default', WipeStyleOf('dissolve', wsBurn) = wsBurn);
+  AssertTrue('unknown is the melt', WipeStyleOf('') = wsMelt);
+  AssertEquals('saved name', 'crossfade', WipeStyleNames[wsCrossfade]);
+  { The play view turns a style into a DoomWipe kind by its number. }
+  AssertEquals('melt kind', Ord(wkMelt), Ord(wsMelt));
+  AssertEquals('crossfade kind', Ord(wkCrossfade), Ord(wsCrossfade));
+  AssertEquals('burn kind', Ord(wkBurn), Ord(wsBurn));
+  AssertTrue('MAPINFO name', WipeKindOf(WipeStyleNames[wsBurn]) = wkBurn);
+  { The finale's own melts are not a WipeType name. }
+  AssertTrue('default request', WipeKindOf(DefaultWipeRequest) = wkMelt);
+  AssertTrue('default request is no style', WipeStyleOf(DefaultWipeRequest, wsNone) = wsNone);
 end;
 
 { Closed captions: lump and monster captions, directions and the list. }

@@ -11,6 +11,11 @@ interface
 uses CastleKeysMouse, CastleVectors;
 
 type
+  { The screen wipe between levels, intermission and finale screens:
+    Doom's melt, ZDoom's crossfade or burn (the order of DoomWipe.TWipeKind),
+    or none. }
+  TWipeStyle = (wsMelt, wsCrossfade, wsBurn, wsNone);
+
   { The bindable actions of the game (two keys each; the mouse's left
     button always fires and its wheel changes weapons). The Controls page
     shows them in three pages: movement and actions, weapons, hotkeys
@@ -58,6 +63,8 @@ type
     DynamicLights: Boolean;
     { The smooth light mode (DoomLighting.Smooth) instead of Doom's bands. }
     SmoothLight: Boolean;
+    { The screen wipe (Melt by default). }
+    Wipe: TWipeStyle;
     { Doom's gamma correction level, 0 (off) .. MaxGamma (F11). }
     Gamma: Integer;
     { Best times in seconds, by BestTimeKey (WADs, map, skill). }
@@ -96,6 +103,8 @@ const
   MaxVolume = 15;
   { Boom's limit (Doom's own setup offers 1..8). }
   MaxSoundChannels = 32;
+  { settings.json's wipe values and the Video page's names. }
+  WipeStyleNames: array [TWipeStyle] of String = ('melt', 'crossfade', 'burn', 'none');
   MinFieldOfView = 60;
   MaxFieldOfView = 120;
   MinUiScale = 50;
@@ -204,6 +213,9 @@ function MouseLookSensitivity: Single;
   field of view is the play view's camera (TViewPlay.ApplyFieldOfView).
   At Startup only turns fullscreen on (CGE's own --fullscreen stays). }
 procedure ApplyWindowSettings(const Startup: Boolean = false);
+
+{ The wipe style named (WipeStyleNames, any case), or Default. }
+function WipeStyleOf(const Name: String; const Default: TWipeStyle = wsMelt): TWipeStyle;
 
 { The video options for the log. }
 function VideoSummary: String;
@@ -526,6 +538,7 @@ begin
   Settings.ShowMessages := true;
   Settings.SoundChannels := 8;
   Settings.PitchShift := false;
+  Settings.Wipe := wsMelt;
   Settings.FieldOfView := 90;
   Settings.Fullscreen := false;
   Settings.UiScale := 100;
@@ -760,6 +773,7 @@ begin
     Settings.PitchShift := J.Get('pitchShift', Settings.PitchShift);
     Settings.DynamicLights := J.Get('dynamicLights', Settings.DynamicLights);
     Settings.SmoothLight := J.Get('smoothLight', Settings.SmoothLight);
+    Settings.Wipe := WipeStyleOf(J.Get('wipe', WipeStyleNames[Settings.Wipe]), Settings.Wipe);
     Settings.Gamma := Clamped(J.Get('gamma', Settings.Gamma), 0, MaxGamma);
     if J.Find('bestTimes', BestJ) then
       for BestI := 0 to BestJ.Count - 1 do
@@ -815,6 +829,7 @@ begin
     J.Add('pitchShift', Settings.PitchShift);
     J.Add('dynamicLights', Settings.DynamicLights);
     J.Add('smoothLight', Settings.SmoothLight);
+    J.Add('wipe', WipeStyleNames[Settings.Wipe]);
     J.Add('gamma', Settings.Gamma);
     Best := TJSONObject.Create;
     for BestI := 0 to High(Settings.BestTimeKeys) do
@@ -863,12 +878,22 @@ begin
   Result := DegToRad(DegreesPerCount * (Settings.MouseSensitivity + 5) / 10);
 end;
 
+function WipeStyleOf(const Name: String; const Default: TWipeStyle): TWipeStyle;
+var
+  W: TWipeStyle;
+begin
+  for W := Low(TWipeStyle) to High(TWipeStyle) do
+    if SameText(Name, WipeStyleNames[W]) then
+      Exit(W);
+  Result := Default;
+end;
+
 function VideoSummary: String;
 begin
-  Result := Format('Video: field of view %d, %s, UI scale %d%%, render scale %d%%, v-sync %s, %s', [
+  Result := Format('Video: field of view %d, %s, UI scale %d%%, render scale %d%%, v-sync %s, %s, wipe %s', [
     Settings.FieldOfView, BoolToStr(Settings.Fullscreen, 'fullscreen', 'window'),
     Settings.UiScale, Settings.RenderScale, BoolToStr(Settings.VSync, 'on', 'off'),
-    FrameCapText(Settings.FrameCap)]);
+    FrameCapText(Settings.FrameCap), WipeStyleNames[Settings.Wipe]]);
 end;
 
 function TouchSummary: String;

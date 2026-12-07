@@ -128,6 +128,9 @@ type
     VideoDynamicLights: Boolean;
     { The light mode: smooth or Doom's bands (the item after it). }
     VideoSmoothLight: Boolean;
+    { The screen wipe, GameSettings.TWipeStyle's order: melt, crossfade,
+      burn, none (the last item). }
+    VideoWipe: Integer;
     VideoFrameCap: Integer;
     { The custom game page (New Game -> Custom game): what its rows show
       (the owning view fills them on maCustom), the random seed typed
@@ -201,8 +204,10 @@ uses SysUtils, Math,
 
 const
   LineHeight = 16;
-  { The Video page's nine rows are a little closer. }
-  VideoRowHeight = 14;
+  { The Video page's ten rows are a little closer. }
+  VideoRowHeight = 13;
+  { The Video page's screen wipe values (GameSettings.TWipeStyle). }
+  WipeNames: array [0..3] of String = ('MELT', 'CROSSFADE', 'BURN', 'NONE');
   { Used when the WAD has no DEHACKED strings. }
   NightmarePrompt = 'Are you sure? This skill level' + #10 + 'isn''t even remotely fair.' + #10#10 + 'Press Y or N.';
   QuitPrompt = 'Are you sure you want to quit?';
@@ -465,6 +470,8 @@ begin
     VideoDynamicLights := not VideoDynamicLights
   else if Item = 'T:LIGHT MODE' then
     VideoSmoothLight := not VideoSmoothLight
+  else if Item = 'T:SCREEN WIPE' then
+    VideoWipe := (VideoWipe + Delta + 4 * Length(WipeNames)) mod Length(WipeNames)
   else if Item = 'T:FRAME RATE' then
     VideoFrameCap := NextCap(VideoFrameCap, Delta)
   else
@@ -531,7 +538,7 @@ begin
     mpReadThis1, mpReadThis2: Result := 1;
     mpOptions: Result := 8;
     mpSound: Result := 7;
-    mpVideo: Result := {$ifdef WASI} 8 {$else} 9 {$endif};
+    mpVideo: Result := {$ifdef WASI} 9 {$else} 10 {$endif};
     mpCustom: Result := 9;
     mpPwads: Result := CustomPwadNames.Count + 2;
     mpStored: Result := Max(1, StoredNames.Count);
@@ -553,11 +560,11 @@ const
     'T:PITCH SHIFT');
   { Items named 'T:...' are drawn as text (no patch for them in Doom). }
   {$ifdef WASI}
-  VideoItems: array [0..7] of String = ('T:FIELD OF VIEW', '', 'T:UI SCALE', '', 'T:RESOLUTION', '',
-    'T:DYNAMIC LIGHTS', 'T:LIGHT MODE');
+  VideoItems: array [0..8] of String = ('T:FIELD OF VIEW', '', 'T:UI SCALE', '', 'T:RESOLUTION', '',
+    'T:DYNAMIC LIGHTS', 'T:LIGHT MODE', 'T:SCREEN WIPE');
   {$else}
-  VideoItems: array [0..8] of String = ('T:FIELD OF VIEW', '', 'T:UI SCALE', '', 'T:FULLSCREEN',
-    'T:V-SYNC', 'T:FRAME RATE', 'T:DYNAMIC LIGHTS', 'T:LIGHT MODE');
+  VideoItems: array [0..9] of String = ('T:FIELD OF VIEW', '', 'T:UI SCALE', '', 'T:FULLSCREEN',
+    'T:V-SYNC', 'T:FRAME RATE', 'T:DYNAMIC LIGHTS', 'T:LIGHT MODE', 'T:SCREEN WIPE');
   {$endif}
   CustomItems: array [0..8] of String = ('T:GAME', 'T:PWADS', 'T:RECENT', 'T:MAP', 'T:SKILL',
     'T:RANDOM SEED', '', 'T:START', 'T:EDIT MAP');
@@ -596,9 +603,9 @@ begin
     mpOptions: begin X := 60; Y := 37; end;
     { Two rows more than Doom's page: 16 higher, clear of the status bar. }
     mpSound: begin X := 80; Y := 48; end;
-    { Nine rows of VideoRowHeight: the last one stays above the status
+    { Ten rows of VideoRowHeight: the last one stays above the status
       bar. }
-    mpVideo: begin X := 60; Y := 32; end;
+    mpVideo: begin X := 60; Y := 28; end;
     mpCustom: begin X := 40; Y := 40; end;
     mpPwads: begin X := 40; Y := 48; end;
     mpStored: begin X := 40; Y := 48; end;
@@ -810,7 +817,7 @@ begin
         ChangeSlider(1);
     mpVideo:
       if (ItemName = 'T:FULLSCREEN') or (ItemName = 'T:V-SYNC') or (ItemName = 'T:FRAME RATE') or
-         (ItemName = 'T:DYNAMIC LIGHTS') or (ItemName = 'T:LIGHT MODE') then
+         (ItemName = 'T:DYNAMIC LIGHTS') or (ItemName = 'T:LIGHT MODE') or (ItemName = 'T:SCREEN WIPE') then
         ChangeSlider(1);
   end;
 end;
@@ -1247,6 +1254,7 @@ begin
         if VideoDynamicLights then DrawPatch('M_MSGON', X + 175, Y + VideoRowHeight * 6)
         else DrawPatch('M_MSGOFF', X + 175, Y + VideoRowHeight * 6);
         DrawDoomText(FGraphics, Img, X + 175, Y + VideoRowHeight * 7 + 4, Iff(VideoSmoothLight, 'SMOOTH', 'DOOM'));
+        DrawDoomText(FGraphics, Img, X + 175, Y + VideoRowHeight * 8 + 4, WipeNames[VideoWipe mod Length(WipeNames)]);
         {$else}
         if VideoFullscreen then DrawPatch('M_MSGON', X + 175, Y + VideoRowHeight * 4)
         else DrawPatch('M_MSGOFF', X + 175, Y + VideoRowHeight * 4);
@@ -1257,6 +1265,7 @@ begin
         if VideoDynamicLights then DrawPatch('M_MSGON', X + 175, Y + VideoRowHeight * 7)
         else DrawPatch('M_MSGOFF', X + 175, Y + VideoRowHeight * 7);
         DrawDoomText(FGraphics, Img, X + 175, Y + VideoRowHeight * 8 + 4, Iff(VideoSmoothLight, 'SMOOTH', 'DOOM'));
+        DrawDoomText(FGraphics, Img, X + 175, Y + VideoRowHeight * 9 + 4, WipeNames[VideoWipe mod Length(WipeNames)]);
         {$endif}
       end;
   end;

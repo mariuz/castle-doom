@@ -82,6 +82,14 @@ L = several days). Items inside a section are in suggested order.
   `VanillaSoundPriorities`), each channel busy for its DMX length in
   game time. Autotest `sound-channels`, unit test `TestSoundChannels`.
 
+- Screen wipe options: Melt, Crossfade, Burn or none (ZDoom's
+  `wipetype`) on Options -> Video -> SCREEN WIPE and in `settings.json`
+  (`wipe`); Doom's own wipes (level end, next map, finales' story
+  texts) follow it, a MAPINFO `Wiper` keeps its kind unless wipes are
+  off (`TViewPlay.BeginWipe`, `DoomFinale.DefaultWipeRequest`).
+  Autotests `wipe-options`, `wipe-menu` (goldens), unit test
+  `TestWipeStyles`.
+
 - Sound options: the channel count (1..32) and Doom 1.2's random pitch
   shifts on the F4 page and in `settings.json` (`DoomSound.DoomPitch`,
   `TViewPlay.SetSoundOptions`). Autotests `sound-options` (golden),
@@ -1891,18 +1899,17 @@ play.
 
 ## Suggested next three
 
-1. Wipe options (S): the screen melt between levels as a setting
-   (Melt, Crossfade, Burn, none; ZDoom's `wipetype`) on the Video page
-   and in `settings.json` (`GameSettings`, `TViewPlay.BeginWipe`,
-   `DoomMenu`).
-2. Weapon lights at rest and DeHackEd's ready-frame jumps (S): A_Light
+1. Weapon lights at rest and DeHackEd's ready-frame jumps (S): A_Light
    on a ready frame keeps its light, and A_ReFire / MBF21 jumps on ready
    frames move the ready chain to their state (`DoomWorld`
    `SetReadyFrame` keeps the frame by tic today).
-3. Sound options, the rest (S): the title screen's Options panel
+2. Sound options, the rest (S): the title screen's Options panel
    (`GameViewMenu`) shows only the volumes; the channels and pitch
    shifts belong there too, and a mono / reversed-stereo switch
    (Doom's `snd_sfxdevice` swap) next to them.
+3. The ghost's time on the intermission screen (S): a race's result
+   ("0.71 s behind") is only logged today; show it under TIME / PAR
+   next to the best time (`DoomIntermission`, `TViewPlay`'s ghost).
 
 Mobile, the rest (testing on devices, the release signing keys) needs
 a device and the repository's secrets.

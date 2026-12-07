@@ -21,6 +21,11 @@ uses Classes,
   CastleControls, CastleImages,
   DoomGraphics, DoomSound, DoomMusic, DoomDehacked, DoomMapInfo;
 
+const
+  { The WipeRequest of Doom's own melts (story texts, a Wiper without a
+    WipeType): the view uses the player's wipe style for it. }
+  DefaultWipeRequest = 'Default';
+
 type
   TFinaleStage = (fsText, fsPicture, fsBunny, fsCast, fsSequence, fsDone);
   TCastPhase = (cpWalk, cpAttack, cpDeath);
@@ -455,7 +460,7 @@ begin
         begin
           { The view captures this screen, then the next action comes. }
           if A.WipeType <> '' then RequestWipe(A.WipeType, fsSequence, true)
-          else RequestWipe('Melt', fsSequence, true);
+          else RequestWipe(DefaultWipeRequest, fsSequence, true);
           Exit;
         end;
     end;
@@ -576,7 +581,7 @@ begin
       { Doom 1 moves on by itself; Doom 2 waits for a key. }
       if (not FIsDoom2) and TextComplete and (FTic - 10 > Length(FText) * TextSpeed + TextWait) then
       begin
-        RequestWipe('Melt', FAfterText, false);
+        RequestWipe(DefaultWipeRequest, FAfterText, false);
         Exit;
       end;
     fsCast:
@@ -602,7 +607,7 @@ begin
       if not TextComplete then
         FTic := 10 + Length(FText) * TextSpeed
       else if FWipeRequest = '' then
-        RequestWipe('Melt', FAfterText, false);
+        RequestWipe(DefaultWipeRequest, FAfterText, false);
     fsPicture, fsBunny:
       SetStage(fsDone);
     fsSequence:

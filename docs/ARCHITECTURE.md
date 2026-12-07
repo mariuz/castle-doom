@@ -1826,7 +1826,13 @@ finale screen before the "LOADING" frame and `LoadPendingMap` starts the
 melt once the level is in. The frame that starts a melt does not advance it
 (it can contain a whole level load), later frames follow real time with at
 most 8 tics per frame, so a slow first second in the browser gives a short
-melt rather than a long one. The screen tints follow
+melt rather than a long one. The wipe's kind is the player's
+(`Settings.Wipe`, the Video page's SCREEN WIPE): `BeginWipe` without a
+kind and `LoadPendingMap` use it, and with none `BeginWipe` only stops a
+running wipe and `StartMap` captures nothing. The finale asks for Doom's
+own melts with `DefaultWipeRequest`, which `FinaleWipe` turns into the
+setting; a MAPINFO `Wiper`'s named kind stays, unless wipes are off.
+The screen tints follow
 `ST_doPaletteStuff`: `TDoomWorld.PaletteIndex` picks PLAYPAL palette 1..8
 (red, from `DamageCount` or the fading berserk), 9..12 (gold, `BonusCount`)
 or 13 (radiation suit), and one full-size `TCastleRectangleControl` draws it.

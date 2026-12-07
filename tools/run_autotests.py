@@ -835,6 +835,20 @@ TESTS = [
      'W:0.5,KEY:ESCAPE,KEY:DOWN,KEY:ENTER,KEY:DOWN,KEY:DOWN,KEY:DOWN,KEY:ENTER,KEY:DOWN,KEY:DOWN,KEY:DOWN,'
      'KEY:RIGHT,KEY:RIGHT,KEY:RIGHT,KEY:RIGHT,KEY:DOWN,KEY:ENTER,W:0.3,S,KEY:ESCAPE,KEY:ESCAPE,KEY:ESCAPE,W:0.3,Q',
      [r'Settings: Sound: 12 channels, pitch shifts on'], [], lambda config: check_sound_options(config, 12, True)),
+    # Screen wipe options (Settings.Wipe): a crossfade into the
+    # intermission and on into E1M2, then no wipe at all, and the Video
+    # page's SCREEN WIPE row (the last: Up from the first) set to burn.
+    ('wipe-options', 'E1M1',
+     'Y,WIPE:crossfade,W:0.5,E,W:0.4,S,W:2,U,U,U,U,U,W:0.3,S,W:2,WIPE:none,E,W:1,S,Q',
+     [r'Settings: Screen wipe crossfade', r'Wipe: Crossfade started', r'Wipe: Crossfade done',
+      r'Load: E1M2', r'Settings: Screen wipe none', r'Wipe: No wipe \(the screen wipe is off\)',
+      r'!Wipe: Melt started'],
+     ['--fixed-step'], lambda config: check_wipe(config, 'none')),
+    ('wipe-menu', 'E1M1',
+     'Y,W:0.5,KEY:ESCAPE,KEY:DOWN,KEY:ENTER,KEY:DOWN,KEY:DOWN,KEY:DOWN,KEY:DOWN,KEY:ENTER,KEY:UP,'
+     'KEY:RIGHT,KEY:RIGHT,W:0.3,S,KEY:ESCAPE,KEY:ESCAPE,KEY:ESCAPE,W:0.3,E,W:0.5,S,Q',
+     [r'Settings: Screen wipe crossfade', r'Settings: Screen wipe burn', r'Wipe: Burn started'],
+     ['--fixed-step'], lambda config: check_wipe(config, 'burn')),
     ('photo-mode', 'E1M1',
      'Y,W:0.5,S,SAVE:1,PHOTO,W:0.5,S,LOOK:20,F:2,W:3.5,S,KEY:O,W:0.3,S,SAVE:2,Q',
      [r'Photo: Photo mode on at \(-416, 256, 40\), the game is paused',
@@ -1532,6 +1546,12 @@ def check_sound_options(config, channels, pitch):
     assert s['pitchShift'] is pitch, 'pitchShift: %s' % s['pitchShift']
 
 
+def check_wipe(config, style):
+    with open(os.path.join(config, 'castle-doom', 'settings.json')) as f:
+        s = json.load(f)
+    assert s['wipe'] == style, 'wipe: %s' % s['wipe']
+
+
 def check_gamma(config, level):
     """The gamma level saved: five F11 presses go around to 0, two steps
     of the Options page's slider give 2."""
@@ -1907,6 +1927,7 @@ GOLDEN_MAX_CHANGED = 0.015
 # (one tic a frame, a fixed random seed).
 GOLDEN = [
     'weapon-ready_1.png', 'weapon-ready_2.png', 'sound-options_1.png', 'sound-options-menu_1.png',
+    'wipe-options_1.png', 'wipe-options_2.png', 'wipe-options_3.png', 'wipe-menu_1.png', 'wipe-menu_2.png',
     'weapon-switch_1.png', 'weapon-switch_2.png', 'weapon-switch_3.png', 'weapon-switch_4.png',
     'intermission_1.png', 'intermission_2.png', 'intermission_3.png', 'intermission_4.png',
     'intermission_5.png', 'intermission_6.png', 'intermission_7.png', 'intermission_8.png',

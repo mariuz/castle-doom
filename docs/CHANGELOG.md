@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Screen wipe options: Doom's melt, a crossfade, a burn or no wipe at all between levels,
+  intermissions and finales (Options -> Video -> SCREEN WIPE, `wipe` in `settings.json`). A
+  MAPINFO intermission's own `Wiper` keeps its kind unless wipes are off.
 - Sound options: the number of sound channels (Doom's 8, from 1 up to Boom's 32) and Doom 1.2's
   random pitch shifts, on the Sound Volume page (F4) and in `settings.json`
   (`soundChannels`, `pitchShift`). The page moved up a little to make room.

@@ -115,7 +115,8 @@ what is still missing, prioritized; [CLAUDE.md](CLAUDE.md) has build, test and c
   with its own sound, and DeHackEd weapons' ready frames run their code pointers.
 - Status bar with face, keys, arms, ammo table; weapon bobbing, weapons lowered and raised
   when switching; damage, pickup and radiation-suit tints from the WAD's palettes; Doom's
-  screen melt between levels.
+  screen melt between levels (or a crossfade, a burn or none: Options -> Video ->
+  SCREEN WIPE).
 - Automap (Tab) with Doom's line colours, player arrow, zoom, grid and a reveal-all cheat.
 - Doom's text font for messages, and the real intermission screen (level names, FINISHED,
   animated kills/items/secrets/time with sounds, par times, ENTERING), with the episode

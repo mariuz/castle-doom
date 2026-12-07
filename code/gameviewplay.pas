@@ -246,7 +246,12 @@ type
     procedure AccelerateScreen;
     { Capture what is on screen now (for the melt). }
     function CaptureScreen: TDrawableImage;
-    procedure BeginWipe(const Kind: TWipeKind = wkMelt);
+    { Doom's own wipes (a level's end, the next map, a finale's start and
+      story texts) in the player's style (Settings.Wipe); none: only
+      stops a running one. }
+    procedure BeginWipe; overload;
+    procedure BeginWipe(const Kind: TWipeKind); overload;
+    procedure SetWipeStyle(const Style: TWipeStyle);
     { A wipe the finale asks for: capture its screen, then let it go on. }
     procedure FinaleWipe;
     function DoomAngleFromCamera: Single;
@@ -838,6 +843,9 @@ begin
     SetDynamicLightsOn(not Settings.DynamicLights)
   else if Cmd = 'SMOOTHLIGHT' then
     SetSmoothLight(not Settings.SmoothLight)
+  else if Cmd = 'WIPE' then
+    { WIPE:melt|crossfade|burn|none like the Video page (saved). }
+    SetWipeStyle(WipeStyleOf(Rest, Settings.Wipe))
   else if Cmd = 'PHOTO' then
     SetPhotoMode(not FPhoto)
   else if Cmd = 'EDIT' then
@@ -1786,6 +1794,13 @@ begin
   WritelnLog('Settings', 'Light mode %s', [Iff(On, 'smooth', 'Doom (banded)')]);
 end;
 
+procedure TViewPlay.SetWipeStyle(const Style: TWipeStyle);
+begin
+  Settings.Wipe := Style;
+  SaveSettings;
+  WritelnLog('Settings', 'Screen wipe %s', [WipeStyleNames[Style]]);
+end;
+
 procedure TViewPlay.SetDynamicLightsOn(const On: Boolean);
 begin
   Settings.DynamicLights := On;
@@ -1939,7 +1954,12 @@ begin
     the new level; not on the first map of the session (nothing to melt). }
   FreeAndNil(FPendingWipe);
   if (FWorld <> nil) and FWorld.MapLoaded then
-    FPendingWipe := CaptureScreen;
+  begin
+    if Settings.Wipe <> wsNone then
+      FPendingWipe := CaptureScreen
+    else
+      BeginWipe; { stops a running one, logs }
+  end;
   { Show "Loading" for one frame before the (synchronous, possibly slow) load. }
   FPendingMap := MapName;
   FPendingKeepInventory := KeepInventory;
@@ -1985,7 +2005,7 @@ begin
   FLoadingText.Exists := false;
   if FPendingWipe <> nil then
   begin
-    FWipe.Start(FPendingWipe); { the wipe owns it now }
+    FWipe.Start(FPendingWipe, TWipeKind(Ord(Settings.Wipe))); { the wipe owns it now }
     FPendingWipe := nil;
     FWipeTicAccum := 0;
     FWipeSkipFrame := true;
@@ -2329,6 +2349,7 @@ begin
   FSlotScreen.PitchShiftOn := Settings.PitchShift;
   FSlotScreen.VideoDynamicLights := Settings.DynamicLights;
   FSlotScreen.VideoSmoothLight := Settings.SmoothLight;
+  FSlotScreen.VideoWipe := Ord(Settings.Wipe);
   FSlotScreen.VideoFieldOfView := Settings.FieldOfView;
   FSlotScreen.VideoUiScale := Settings.UiScale;
   FSlotScreen.VideoRenderScale := Settings.RenderScale;
@@ -2403,6 +2424,8 @@ begin
           SetDynamicLightsOn(FSlotScreen.VideoDynamicLights);
         if FSlotScreen.VideoSmoothLight <> Settings.SmoothLight then
           SetSmoothLight(FSlotScreen.VideoSmoothLight);
+        if FSlotScreen.VideoWipe <> Ord(Settings.Wipe) then
+          SetWipeStyle(TWipeStyle(EnsureRange(FSlotScreen.VideoWipe, 0, Ord(High(TWipeStyle)))));
         if FSlotScreen.Gamma <> Settings.Gamma then
           SetGamma(FSlotScreen.Gamma);
         { The Video page (field of view, UI scale, fullscreen / resolution). }
@@ -2848,6 +2871,17 @@ begin
   end;
 end;
 
+procedure TViewPlay.BeginWipe;
+begin
+  if Settings.Wipe = wsNone then
+  begin
+    if FWipe.Active then FWipe.Stop;
+    WritelnLog('Wipe', 'No wipe (the screen wipe is off)');
+    Exit;
+  end;
+  BeginWipe(TWipeKind(Ord(Settings.Wipe)));
+end;
+
 procedure TViewPlay.BeginWipe(const Kind: TWipeKind);
 begin
   FWipe.Start(CaptureScreen, Kind);
@@ -2858,7 +2892,12 @@ end;
 procedure TViewPlay.FinaleWipe;
 begin
   if FFinaleScreen.WipeRequest = '' then Exit;
-  BeginWipe(WipeKindOf(FFinaleScreen.WipeRequest));
+  { Doom's own melts follow the setting; a MAPINFO intermission's Wiper
+    keeps its kind unless wipes are off. }
+  if SameText(FFinaleScreen.WipeRequest, DefaultWipeRequest) or (Settings.Wipe = wsNone) then
+    BeginWipe
+  else
+    BeginWipe(WipeKindOf(FFinaleScreen.WipeRequest));
   FFinaleScreen.WipeStarted;
 end;
 
