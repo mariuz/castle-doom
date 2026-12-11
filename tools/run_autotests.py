@@ -1076,9 +1076,20 @@ TESTS = [
       r'Sound: DSSAWIDL replaces DSSAWIDL \(the same origin\)',
       r'Weapon: PISG ready frame 763 runs A_WeaponSound every 12 tics',
       r'Mbf21: Weapon: A_WeaponSound, DSSWTCHN',
-      r'Weapon: SHTG ready frame 18: A_ReFire skipped \(it jumps to other frames\)'],
+      r'Weapon: SHTG ready frame 18 runs A_ReFire \(it fires while the trigger is held\)'],
      ['-deh', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'testdata', 'weaponready.deh'), '--fixed-step'],
      None),
+    ('weapon-ready-jumps', 'E1M1',
+     'Y,K,SHOTS,WIPE:none,C:2,W:1.5,S,W:0.23,S,SAVE:1,W:0.23,S,LOAD:1,W:0.05,S,C:3,W:1.2,S,C:4,W:1,Q',
+     [r'Weapon: PISG ready frame 764 runs A_WeaponJump every 7 tics',
+      r'Weapon: PISG ready frames jump to state 765 \(2 frames\)',
+      r'Weapon: PISG back to its ready frames \(state 10\)',
+      r'Weapon: SHTG ready frame 18: A_Light2, extra light 2 at rest',
+      r'Weapon: CHGG ready frame 49 runs A_CheckAmmo every 1 tics',
+      r'Weapon: CHGG ready frames jump to the attack state 52',
+      r'Shot: angle 0.0 slope 0.000 range 2048: wall'],
+     ['-deh', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'testdata', 'readyjump.deh'), '--fixed-step'],
+     lambda config: check_ready_jump(config)),
     ('weapon-ready-vanilla', 'E1M1', 'Y,K,SOUNDLOG,C:8,W:1.5,X,W:1,C:2,W:1.5,Q',
      [r'Weapon: SAWG ready: DSSAWIDL every 8 tics', r'Sound: DSSAWFUL replaces DSSAWIDL',
       r'!Weapon: PISG ready'],
@@ -1546,6 +1557,15 @@ def check_sound_options(config, channels, pitch):
     assert s['pitchShift'] is pitch, 'pitchShift: %s' % s['pitchShift']
 
 
+def check_ready_jump(config):
+    """Saved in the pistol's fidget chain (state 765, 16 tics long)."""
+    with open(os.path.join(config, 'castle-doom', 'save1.json')) as f:
+        s = json.load(f)
+    p = s['player']
+    assert p['readyState'] == 765, 'readyState: %s' % p['readyState']
+    assert 0 <= s['tic'] - p['readyStart'] < 16, 'ready start %s at tic %s' % (p['readyStart'], s['tic'])
+
+
 def check_wipe(config, style):
     with open(os.path.join(config, 'castle-doom', 'settings.json')) as f:
         s = json.load(f)
@@ -1926,7 +1946,9 @@ GOLDEN_MAX_CHANGED = 0.015
 # map loads, and the moving scenes of the tests run with --fixed-step
 # (one tic a frame, a fixed random seed).
 GOLDEN = [
-    'weapon-ready_1.png', 'weapon-ready_2.png', 'sound-options_1.png', 'sound-options-menu_1.png',
+    'weapon-ready_1.png', 'weapon-ready_2.png',
+    'weapon-ready-jumps_1.png', 'weapon-ready-jumps_2.png', 'weapon-ready-jumps_3.png',
+    'weapon-ready-jumps_4.png', 'weapon-ready-jumps_5.png', 'sound-options_1.png', 'sound-options-menu_1.png',
     'wipe-options_1.png', 'wipe-options_2.png', 'wipe-options_3.png', 'wipe-menu_1.png', 'wipe-menu_2.png',
     'weapon-switch_1.png', 'weapon-switch_2.png', 'weapon-switch_3.png', 'weapon-switch_4.png',
     'intermission_1.png', 'intermission_2.png', 'intermission_3.png', 'intermission_4.png',

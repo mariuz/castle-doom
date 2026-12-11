@@ -107,9 +107,17 @@ L = several days). Items inside a section are in suggested order.
 - The ready frames' code pointers (`TDoomWorld.RunReadyFrame`): the
   chainsaw's idle DSSAWIDL from A_WeaponReady in S_SAW, and DeHackEd
   ready frames with other pointers (A_WeaponSound, flashes, attacks)
-  run when the frame starts; jumping pointers are skipped.
+  run when the frame starts.
   `tools/testdata/weaponready.deh`; autotests `weapon-ready` (goldens),
   `weapon-ready-vanilla`, unit test `TestWeaponChains`.
+
+- Weapon lights at rest and ready-frame jumps (`TDoomWorld.SetReadyFrame`,
+  `ReadyJumpTo`): A_Light1 / A_Light2 on ready frames light the view
+  at rest; A_ReFire there fires while the trigger is held; MBF21's
+  A_WeaponJump, A_CheckAmmo and A_RefireTo move the ready frames to
+  their state (a fidget chain that returns to the ready state, or the
+  attack), kept in saves. `tools/testdata/readyjump.deh`; autotest
+  `weapon-ready-jumps` (goldens), unit test `TestWeaponChains`.
 
 - MAPINFO's `intermission` blocks (`DoomMapInfo.ReadIntermission`,
   `TDoomFinale`'s `fsSequence`): Image, TextScreen, Scroller, Fader,
@@ -1899,17 +1907,16 @@ play.
 
 ## Suggested next three
 
-1. Weapon lights at rest and DeHackEd's ready-frame jumps (S): A_Light
-   on a ready frame keeps its light, and A_ReFire / MBF21 jumps on ready
-   frames move the ready chain to their state (`DoomWorld`
-   `SetReadyFrame` keeps the frame by tic today).
-2. Sound options, the rest (S): the title screen's Options panel
+1. Sound options, the rest (S): the title screen's Options panel
    (`GameViewMenu`) shows only the volumes; the channels and pitch
    shifts belong there too, and a mono / reversed-stereo switch
    (Doom's `snd_sfxdevice` swap) next to them.
-3. The ghost's time on the intermission screen (S): a race's result
+2. The ghost's time on the intermission screen (S): a race's result
    ("0.71 s behind") is only logged today; show it under TIME / PAR
    next to the best time (`DoomIntermission`, `TViewPlay`'s ghost).
+3. A ghost picked from the menu (S): Options -> Race ghost... opens a
+   demo file (the browser's picker or `castle-config:` demos) and races
+   it on the next game, as `--ghost` does (`GameViewMenu`, `DoomDemo`).
 
 Mobile, the rest (testing on devices, the release signing keys) needs
 a device and the repository's secrets.

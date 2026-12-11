@@ -3638,6 +3638,32 @@ begin
     D := Weapons[2];
     Seq := WalkStates(D.Ready, [D.Up, D.Down, D.Attack]);
     AssertTrue('the shotgun''s A_ReFire', Seq.Actions[0] = saReFire);
+    AssertEquals('a loop reaches no stop state', 0, Seq.EndState);
+    { readyjump.deh: the pistol's ready loop jumps to a two-frame fidget
+      chain that ends at the ready state, lit by A_Light1 / A_Light0; the
+      shotgun's ready frame A_Light2, the chaingun's A_CheckAmmo to its
+      attack state. }
+    ClearDehackedFiles;
+    AddDehackedFile(StringReplace(Patch, 'weaponswitch', 'readyjump', []));
+    ApplyDehacked(W);
+    D := Weapons[1];
+    Seq := WalkStates(D.Ready, [D.Up, D.Down, D.Attack]);
+    AssertEquals('pistol ready: A then the jump frame', 'AA', Seq.Frames);
+    AssertTrue('A_WeaponJump', Seq.Actions[1] = saWeaponJump);
+    AssertEquals('to state 765', 765, StateArg(764, 0, 0));
+    AssertEquals('always', 256, StateArg(764, 1, 0));
+    Seq := WalkStates(765, [D.Ready, D.Up, D.Down, D.Attack]);
+    AssertEquals('the fidget: PISG B, C', 'BC', Seq.Frames);
+    AssertTrue('lit, then dark', (Seq.Actions[0] = saLight1) and (Seq.Actions[1] = saLight0));
+    AssertFalse('not a loop', Seq.Loop);
+    AssertEquals('back at the ready state', 10, Seq.EndState);
+    D := Weapons[2];
+    Seq := WalkStates(D.Ready, [D.Up, D.Down, D.Attack]);
+    AssertTrue('the shotgun glows', Seq.Actions[0] = saLight2);
+    D := Weapons[3];
+    Seq := WalkStates(D.Ready, [D.Up, D.Down, D.Attack]);
+    AssertTrue('the chaingun checks its ammo', Seq.Actions[0] = saCheckAmmo);
+    AssertEquals('jumping to its attack', D.Attack, StateArg(49, 0, 0));
     ClearDehackedFiles;
     ApplyDehacked(W);
   finally

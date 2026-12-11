@@ -28,6 +28,9 @@ type
     { The chain came back to a state already in the sequence (an idle or
       walking loop) / ended on a state that lasts forever (a corpse). }
     Loop, Forever: Boolean;
+    { The Stop state the walk reached (0: none, it looped, ended or
+      stopped elsewhere): where a weapon's ready-frame jump returns. }
+    EndState: Integer;
   end;
 
 type
@@ -347,7 +350,11 @@ begin
           IsStop := true;
           Break;
         end;
-      if IsStop then Break;
+      if IsStop then
+      begin
+        Result.EndState := S;
+        Break;
+      end;
     end;
     SetLength(Visited, Length(Visited) + 1);
     Visited[High(Visited)] := S;

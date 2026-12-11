@@ -199,6 +199,8 @@ begin
   PJ.Add('weaponSwitch', Player.WeaponSwitch);
   PJ.Add('switchFrame', Player.SwitchFrame);
   PJ.Add('switchFrameTics', Player.SwitchFrameTics);
+  PJ.Add('readyState', Player.ReadyState);
+  PJ.Add('readyStart', Player.ReadyStart);
   PJ.Add('weaponOffset', Double(Player.WeaponOffset));
   Bits := 0;
   for K := Low(TDoomKey) to High(TDoomKey) do
@@ -635,6 +637,9 @@ begin
     Player.WeaponSwitch := PJ.Get('weaponSwitch', 0);
     Player.SwitchFrame := PJ.Get('switchFrame', 0);
     Player.SwitchFrameTics := PJ.Get('switchFrameTics', 0);
+    Player.ReadyState := PJ.Get('readyState', 0);
+    Player.ReadyStart := PJ.Get('readyStart', Int64(0));
+    FReadyJumpFor := 0;
     Player.SwitchStart := -1;
     Player.WeaponOffset := PJ.Get('weaponOffset', 0.0);
     Bits := PJ.Get('keys', 0);

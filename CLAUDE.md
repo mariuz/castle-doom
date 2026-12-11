@@ -853,7 +853,15 @@ the chainsaw logs `Weapon: SAWG ready: DSSAWIDL every 8 tics` (with
 tools/testdata/weaponready.deh` gives the pistol a PISG B ready frame
 with A_WeaponSound (`PISG ready frame 763 runs A_WeaponSound every 12
 tics`) and the shotgun's a skipped A_ReFire (autotests `weapon-ready`
-with goldens, `weapon-ready-vanilla`).
+with goldens, `weapon-ready-vanilla`). `-deh
+tools/testdata/readyjump.deh` lights the shotgun at rest (`SHTG ready
+frame 18: A_Light2, extra light 2 at rest`), jumps the pistol's ready
+loop to a fidget chain and back (`PISG ready frames jump to state 765
+(2 frames)`, `back to its ready frames (state 10)`; saves hold
+`readyState` / `readyStart`) and makes the chaingun fire at rest
+through A_CheckAmmo (`jump to the attack state 52`; autotest
+`weapon-ready-jumps` with goldens). Screenshots right after `LOAD`
+need `WIPE:none`, or they catch the melt.
 BEX renames: `-deh tools/testdata/bex-rename.deh` draws the imp with
 POSS (`[SPRITES] TROO = POSS`) and swaps the pistol's and shotgun's
 sounds (`[SOUNDS]`; log `DeHackEd: bex-rename.deh: sprite TROO is now

@@ -81,6 +81,12 @@ type
       next tic) and the tic it began at (for the log). }
     SwitchFrame, SwitchFrameTics: Integer;
     SwitchStart: Int64;
+    { The ready frames playing: 0 the weapon's own loop, else the state a
+      ready frame's jump (A_WeaponJump, A_CheckAmmo, A_RefireTo) went to,
+      played until it reaches the ready or attack state; and the tic that
+      chain (or the own loop, after a jump came back) started at. }
+    ReadyState: Integer;
+    ReadyStart: Int64;
     { Status bar face: tics left for the "ouch" / "evil grin" expressions. }
     FaceTics: Integer;
     FaceState: Integer;
@@ -253,6 +259,12 @@ type
     { The ready frames' sounds and code pointers were logged since the
       weapon came up (once, not every cycle). }
     FReadyLogged: Boolean;
+    { The chain of Player.ReadyState (walked once per state) and how many
+      ready jumps ran this tic (a chain jumping to itself stops at 16). }
+    FReadyJumpSeq: TFrameSeq;
+    FReadyJumpFor, FReadyJumps: Integer;
+    { A jump and its return were logged since the weapon came up. }
+    FReadyJumpLogged: Boolean;
     { Demos (DoomDemo): the recorder or the player (the view owns them),
       the world's own random numbers while one runs, and the last
       checksum a replayed tic made. }
@@ -555,6 +567,12 @@ type
     function StepWeaponSwitch(const Seq: TFrameSeq; const Lowering: Boolean): Boolean;
     procedure SetReadyFrame;
     procedure RunReadyFrame(const Seq: TFrameSeq; const I, Total: Integer);
+    { A ready frame's jump to state S: the ready loop again, the attack,
+      or another chain played as ready frames. }
+    procedure ReadyJumpTo(const S: Integer);
+    { The weapon's attack frames from the first (A_WeaponReady's or
+      A_ReFire's P_FireWeapon, after the ammo check). }
+    procedure StartAttack;
     function Random1(const N: Integer): Integer;
     { System.Random, or the demo's own stream while a demo records or
       plays (other code draws System.Random too, at frame times). }
@@ -3086,32 +3104,95 @@ begin
 end;
 
 { The ready chain's frame (A_WeaponReady's bobbing frames; the chainsaw's
-  two), by the level's tic. }
+  two), by the level's tic, or the frame of a chain a ready frame jumped
+  to, by the tics since the jump. The frames' A_Light1 / A_Light2 hold
+  until an A_Light0 (in a loop also across its end), as the attack's do:
+  a DeHackEd weapon may glow at rest. }
 procedure TDoomWorld.SetReadyFrame;
 var
   Seq: TFrameSeq;
-  Total, T, I: Integer;
+  D: TWeaponDef;
+  Total, T, I, J, Light: Integer;
+  Jumped: Boolean;
+
+  procedure ApplyLight(const K: Integer);
+  begin
+    case Seq.Actions[K] of
+      saLight0: Light := 0;
+      saLight1: Light := 1;
+      saLight2: Light := 2;
+      else ;
+    end;
+  end;
+
 begin
-  Seq := FReadySeqs[Player.Weapon];
+  D := Weapons[Ord(Player.Weapon)];
+  Jumped := Player.ReadyState > 0;
+  if Jumped then
+  begin
+    if FReadyJumpFor <> Player.ReadyState then
+    begin
+      FReadyJumpSeq := WalkStates(Player.ReadyState, [D.Ready, D.Up, D.Down, D.Attack]);
+      FReadyJumpFor := Player.ReadyState;
+    end;
+    Seq := FReadyJumpSeq;
+  end else
+    Seq := FReadySeqs[Player.Weapon];
   Player.WeaponFrame := 'A';
   Player.WeaponSprite := '';
-  if Length(Seq.Tics) = 0 then Exit;
+  Player.ExtraLight := 0;
+  if Length(Seq.Tics) = 0 then
+  begin
+    if Jumped then Player.ReadyState := 0;
+    Exit;
+  end;
   Total := 0;
   for I := 0 to High(Seq.Tics) do
     Total := Total + Max(1, Seq.Tics[I]);
+  T := Max(0, FTic - Player.ReadyStart);
   if Seq.Loop then
-    T := FTic mod Total
-  else
+    T := T mod Total
+  else if not Jumped then
+    T := Total - 1
+  else if T >= Total then
+  begin
+    { The jumped-to chain is over: it went on to the ready state (the
+      own loop starts over), the attack state (the weapon fires) or
+      ended (raise / lower states, a frame that lasts forever: it stays
+      on its last frame). }
+    if Seq.EndState = D.Attack then
+    begin
+      WritelnLog('Weapon', '%s ready frames reach the attack state %d', [WeaponSprite(Player.Weapon), D.Attack]);
+      StartAttack;
+      Exit;
+    end;
+    if Seq.EndState > 0 then
+    begin
+      if not FReadyJumpLogged then
+        WritelnLog('Weapon', '%s back to its ready frames (state %d)', [WeaponSprite(Player.Weapon), D.Ready]);
+      FReadyJumpLogged := true;
+      ReadyJumpTo(D.Ready);
+      Exit;
+    end;
     T := Total - 1;
+  end;
   for I := 0 to High(Seq.Tics) do
   begin
     if T < Max(1, Seq.Tics[I]) then
     begin
       Player.WeaponFrame := Seq.Frames[I + 1];
       Player.WeaponSprite := Seq.Sprites[I];
+      Light := 0;
+      if Seq.Loop then
+        for J := 0 to High(Seq.Tics) do
+          ApplyLight(J);
+      for J := 0 to I do
+        ApplyLight(J);
+      Player.ExtraLight := Light;
       { A frame's code pointer runs when the frame starts (a looping
-        chain; one that ends stays on its last frame). }
-      if Seq.Loop and (T = 0) then
+        chain or a jump's; the own chain that ends stays on its last
+        frame). It may jump, which sets another frame. }
+      if (Seq.Loop or Jumped) and (T = 0) then
         RunReadyFrame(Seq, I, Total);
       Exit;
     end;
@@ -3123,21 +3204,28 @@ end;
   sound in S_SAW (vanilla checks that state and the chainsaw only, so
   SAWB is silent and the saw idles every 8 tics); a DeHackEd weapon's
   ready frame may carry other pointers (A_WeaponSound, A_GunFlash, an
-  attack...), which run as the attack frames' do. Pointers that jump
-  to other states need the attack frames and are skipped. }
+  attack...), which run as the attack frames' do. A_ReFire with the
+  trigger held fires (P_FireWeapon), MBF21's A_WeaponJump, A_CheckAmmo
+  and A_RefireTo jump the ready frames to their state (ReadyJumpTo);
+  A_GunFlashTo and A_CheckReload are skipped. The light pointers are
+  SetReadyFrame's. }
 procedure TDoomWorld.RunReadyFrame(const Seq: TFrameSeq; const I, Total: Integer);
 const
   StateSaw = 67;
 var
   Action: TStateAction;
-  State: Integer;
+  State, Jump: Integer;
+  Ammo: TAmmoType;
 begin
   if Player.Dead then Exit;
   Action := Seq.Actions[I];
   State := Seq.ActionStates[I];
   case Action of
-    { The light is the attack frames' (cleared at rest). }
-    saNone, saLower, saRaise, saLight0, saLight1, saLight2: ;
+    saNone, saLower, saRaise: ;
+    saLight0, saLight1, saLight2:
+      if not FReadyLogged then
+        WritelnLog('Weapon', '%s ready frame %d: %s, extra light %d at rest',
+          [WeaponSprite(Player.Weapon), State, ActionNames[Action], Player.ExtraLight]);
     saWeaponReady:
       if (Player.Weapon = wpChainsaw) and (State = StateSaw) then
       begin
@@ -3145,9 +3233,41 @@ begin
           WritelnLog('Weapon', '%s ready: DSSAWIDL every %d tics', [WeaponSprite(Player.Weapon), Total]);
         FSounds.PlayOwn('DSSAWIDL');
       end;
-    saReFire, saCheckReload, saWeaponJump, saRefireTo, saCheckAmmo, saGunFlashTo:
+    saReFire:
+      begin
+        if not FReadyLogged then
+          WritelnLog('Weapon', '%s ready frame %d runs A_ReFire (it fires while the trigger is held)',
+            [WeaponSprite(Player.Weapon), State]);
+        { P_FireWeapon after P_CheckAmmo. }
+        if Player.FireHeld and not FNoAutofire then
+        begin
+          FReadyLogged := true;
+          Ammo := AmmoFor(Player.Weapon);
+          WritelnLog('Weapon', '%s: A_ReFire at rest, the trigger is held', [WeaponSprite(Player.Weapon)]);
+          if (Ammo <> amNoAmmo) and (Player.Ammo[Ammo] < AmmoCost(Player.Weapon)) then
+            DoNextWeapon(-1)
+          else
+            StartAttack;
+          Exit;
+        end;
+      end;
+    saWeaponJump, saRefireTo, saCheckAmmo:
+      begin
+        if not FReadyLogged then
+          WritelnLog('Weapon', '%s ready frame %d runs %s every %d tics',
+            [WeaponSprite(Player.Weapon), State, ActionNames[Action], Total]);
+        FReadyLogged := true;
+        FWeaponJump := -1;
+        Mbf21WeaponAction(Action, State);
+        Jump := FWeaponJump;
+        FWeaponJump := -1;
+        if Jump >= 0 then
+          ReadyJumpTo(Jump);
+        Exit;
+      end;
+    saCheckReload, saGunFlashTo:
       if not FReadyLogged then
-        WritelnLog('Weapon', '%s ready frame %d: %s skipped (it jumps to other frames)',
+        WritelnLog('Weapon', '%s ready frame %d: %s skipped (only while attacking)',
           [WeaponSprite(Player.Weapon), State, ActionNames[Action]]);
     else
       begin
@@ -3161,6 +3281,44 @@ begin
     (the saw may come up in SAWB, which is silent). }
   if (Action <> saNone) and ((Action <> saWeaponReady) or (State = StateSaw)) then
     FReadyLogged := true;
+end;
+
+procedure TDoomWorld.ReadyJumpTo(const S: Integer);
+var
+  D: TWeaponDef;
+  Seq: TFrameSeq;
+begin
+  Inc(FReadyJumps);
+  if FReadyJumps > 16 then Exit;
+  D := Weapons[Ord(Player.Weapon)];
+  if S = D.Attack then
+  begin
+    if not FReadyJumpLogged then
+      WritelnLog('Weapon', '%s ready frames jump to the attack state %d', [WeaponSprite(Player.Weapon), S]);
+    FReadyJumpLogged := true;
+    StartAttack;
+    Exit;
+  end;
+  if (S <= 0) or (S >= Length(States)) or (S = D.Up) or (S = D.Down) then
+  begin
+    WritelnLog('Weapon', '%s ready frames: a jump to state %d ignored', [WeaponSprite(Player.Weapon), S]);
+    Exit;
+  end;
+  if S = D.Ready then
+    Player.ReadyState := 0
+  else
+  begin
+    if not FReadyJumpLogged then
+    begin
+      Seq := WalkStates(S, [D.Ready, D.Up, D.Down, D.Attack]);
+      WritelnLog('Weapon', '%s ready frames jump to state %d (%d frames)',
+        [WeaponSprite(Player.Weapon), S, Length(Seq.Tics)]);
+    end;
+    Player.ReadyState := S;
+  end;
+  { The chain starts now, its first frame's pointer at once. }
+  Player.ReadyStart := FTic;
+  SetReadyFrame;
 end;
 
 procedure TDoomWorld.UpdateWeaponAnimation;
@@ -3197,6 +3355,10 @@ begin
         begin
           WritelnLog('Weapon', 'Raised %s in %d tics', [WeaponSprite(Player.Weapon), FTic - Player.SwitchStart + 1]);
           FReadyLogged := false;
+          Player.ReadyState := 0;
+          Player.ReadyStart := 0;
+          FReadyJumpFor := 0;
+          FReadyJumpLogged := false;
           Player.WeaponOffset := 0;
           Player.WeaponSwitch := 0;
           Player.SwitchFrame := 0;
@@ -3215,13 +3377,17 @@ begin
   if Player.AttackTics <= 0 then
   begin
     Player.AttackTics := 0;
-    { Switching: the chain's frame stays; else the ready chain's. }
-    if Player.WeaponSwitch = 0 then
-      SetReadyFrame;
     Player.FlashFrame := #0;
     Player.FlashSprite := '';
     Player.ExtraLight := 0;
     Player.FlashStart := -1;
+    { Switching: the chain's frame stays; else the ready chain's (whose
+      light and jumps may start an attack, which shows from now). }
+    if Player.WeaponSwitch = 0 then
+    begin
+      FReadyJumps := 0;
+      SetReadyFrame;
+    end;
     Exit;
   end;
   AdvanceWeaponFrames;
@@ -7652,7 +7818,7 @@ end;
 procedure TDoomWorld.DoFireWeapon;
 var
   Ammo: TAmmoType;
-  Cost, I, Total: Integer;
+  Cost: Integer;
 begin
   Player.FireHeld := true;
   if FNoAutofire then Exit;
@@ -7667,6 +7833,13 @@ begin
     DoNextWeapon(-1);
     Exit;
   end;
+  StartAttack;
+end;
+
+procedure TDoomWorld.StartAttack;
+var
+  I, Total: Integer;
+begin
   Total := 0;
   for I := 0 to High(FWeaponSeqs[Player.Weapon].Tics) do
     Total := Total + FWeaponSeqs[Player.Weapon].Tics[I];
@@ -7680,6 +7853,9 @@ begin
   Player.AttackTics := Total;
   Player.AttackFrame := -1;
   Player.FlashStart := -1;
+  { The attack leaves a ready-frame jump's chain; it comes back to the
+    weapon's own ready loop. }
+  Player.ReadyState := 0;
   AdvanceWeaponFrames;
 end;
 

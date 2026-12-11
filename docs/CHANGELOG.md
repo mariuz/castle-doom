@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- DeHackEd weapons at rest: A_Light1 / A_Light2 on a ready frame light the view while the weapon
+  is held (until an A_Light0), A_ReFire on a ready frame fires while the trigger is held, and
+  MBF21's A_WeaponJump, A_CheckAmmo and A_RefireTo there jump to their state: an idle fidget
+  chain plays and returns to the ready frames, or the attack starts. Saves keep the chain.
 - Screen wipe options: Doom's melt, a crossfade, a burn or no wipe at all between levels,
   intermissions and finales (Options -> Video -> SCREEN WIPE, `wipe` in `settings.json`). A
   MAPINFO intermission's own `Wiper` keeps its kind unless wipes are off.

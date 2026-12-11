@@ -1794,14 +1794,27 @@ loops), waits its tics, goes on (a looping chain starts over, the end of
 another finishes the move); a chain without those pointers moves 6 a
 tic. The log says `Weapon: Lowered PISG in 16 tics` / `Raised ...`. At
 rest the ready chain (`FReadySeqs`, "Bobbing frame") gives the frame by
-the level's tic (`SetReadyFrame`: the chainsaw's SAWG C / D). When a
+the level's tic (`SetReadyFrame`: the chainsaw's SAWG C / D), counted
+from `Player.ReadyStart` (0 unless a jump came back). When a
 ready frame starts, `RunReadyFrame` runs its pointer: `A_WeaponReady`
 plays DSSAWIDL for the chainsaw in S_SAW only (state 67, as vanilla
-checks), other pointers go through `WeaponAction` like attack frames,
-and the ones that jump (`A_ReFire`, `A_CheckReload`, MBF21's jumps)
-are skipped; the log says `Weapon: SAWG ready: DSSAWIDL every 8 tics`
+checks), other pointers go through `WeaponAction` like attack frames;
+the log says `Weapon: SAWG ready: DSSAWIDL every 8 tics`
 or `PISG ready frame 763 runs A_WeaponSound every 12 tics` once per
-raise. Lights on ready frames are ignored (the light is the attack's).
+raise. The chain's `A_Light1` / `A_Light2` / `A_Light0` give
+`Player.ExtraLight` at rest (held up to the frame shown, in a loop
+also from its end: `SHTG ready frame 18: A_Light2, extra light 2 at
+rest`). `A_ReFire` with the trigger held starts the attack
+(`StartAttack`, after the ammo check), MBF21's `A_WeaponJump`,
+`A_CheckAmmo` and `A_RefireTo` jump (`ReadyJumpTo`): to the attack
+state the weapon fires, to the ready state its loop starts over, to
+another state that chain (`Player.ReadyState`, walked to the
+ready / attack states; `TFrameSeq.EndState` says which it reached)
+plays by the tics since `ReadyStart` and its pointers run, until it
+reaches the ready state (back to the loop) or the attack state (an
+attack); a chain that ends elsewhere stays on its last frame. Both
+fields are saved (`readyState`, `readyStart`); an attack or a raise
+clears the jump. `A_CheckReload` and `A_GunFlashTo` are skipped there.
 
 The screen melt (`doomwipe.pas`, `f_wipe.c`): `TViewPlay.BeginWipe` renders
 the old screen into a GPU texture and keeps it there: a `TDrawableImage` of

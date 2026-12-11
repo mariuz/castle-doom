@@ -1,0 +1,48 @@
+Patch File for DeHackEd v3.0
+# Ready-frame lights and jumps (tools/testdata/readyjump.deh):
+# the shotgun's ready frame (18) runs A_Light2, so it lights the view at
+# rest; the pistol's ready loop (frame 10, A_WeaponReady) goes on to
+# frame 764, whose MBF21 A_WeaponJump (chance 256: always) jumps to a
+# fidget chain: 765 (PISG B, 8 tics, A_Light1) and 766 (PISG C, 8 tics,
+# A_Light0), which returns to the ready state 10, so the pistol cycles
+# A (7 tics), B lit (8), C (8). The chaingun's ready frame (49) runs
+# A_CheckAmmo with an amount of 1000 bullets, so it always jumps to its
+# attack state (52) and fires at rest.
+# Read by the weapon-ready-jumps autotest and TestWeaponChains.
+Doom version = 2021
+Patch format = 6
+
+Frame 10
+Duration = 6
+Next frame = 764
+
+Frame 764
+Sprite number = 3
+Sprite subnumber = 0
+Duration = 1
+Next frame = 10
+Args1 = 765
+Args2 = 256
+
+Frame 765
+Sprite number = 3
+Sprite subnumber = 1
+Duration = 8
+Next frame = 766
+
+Frame 766
+Sprite number = 3
+Sprite subnumber = 2
+Duration = 8
+Next frame = 10
+
+Frame 49
+Args1 = 52
+Args2 = 1000
+
+[CODEPTR]
+FRAME 18 = A_Light2
+FRAME 49 = A_CheckAmmo
+FRAME 764 = A_WeaponJump
+FRAME 765 = A_Light1
+FRAME 766 = A_Light0

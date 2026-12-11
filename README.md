@@ -112,7 +112,8 @@ what is still missing, prioritized; [CLAUDE.md](CLAUDE.md) has build, test and c
 - Weapons: fist, chainsaw, pistol, shotgun, super shotgun, chaingun, and real projectiles
   for the rocket launcher (splash damage), plasma gun and BFG (charge, ball, tracer spray).
   Punches and the chainsaw turn you towards what they hit, like in Doom; the chainsaw idles
-  with its own sound, and DeHackEd weapons' ready frames run their code pointers.
+  with its own sound, and DeHackEd weapons' ready frames run their code pointers (lights,
+  sounds, attacks, and jumps to idle animations).
 - Status bar with face, keys, arms, ammo table; weapon bobbing, weapons lowered and raised
   when switching; damage, pickup and radiation-suit tints from the WAD's palettes; Doom's
   screen melt between levels (or a crossfade, a burn or none: Options -> Video ->
