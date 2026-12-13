@@ -842,7 +842,12 @@ and save `Settings.SoundChannels` / `PitchShift` (`settings.json`'s
 log says `Settings: Sound: 2 channels, pitch shifts on` and, with
 `SOUNDLOG`, `Sound: DSBGSIT1 pitch 116 (x0.906)` per shifted sound
 (autotests `sound-options`, `sound-options-menu` with goldens, unit
-test `TestSoundChannels`).
+test `TestSoundChannels`). `STEREO:stereo|mono|reversed` sets
+`Settings.Stereo` (`settings.json`'s `stereo`, F4's STEREO row, the
+last); with `SOUNDLOG` the separations come out swapped or 0.00
+(autotest `sound-stereo`). `--autotest MENUSOUND prefix` clicks the
+title screen's Options panel to 10 channels, pitch shifts on and
+reversed stereo (`prefix_menusound.png`; autotest `options-sound`).
 Weapon changes: the log says `Weapon: Lowered PISG in 16 tics` and
 `Raised SHTG in 16 tics`; `-deh tools/testdata/weaponswitch.deh` makes
 the pistol rise in 31 tics as PISG B and go down as the shotgun's sprite

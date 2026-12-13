@@ -21,6 +21,8 @@ type
     FMapLabel: TCastleLabel;
     FSkillLabel: TCastleLabel;
     FSfxLabel, FMusicLabel: TCastleLabel;
+    FChannelsLabel: TCastleLabel;
+    FPitchShiftButton, FStereoButton: TCastleButton;
     FFovLabel, FUiScaleLabel, FRenderScaleLabel, FFrameCapLabel: TCastleLabel;
     FVSyncButton: TCastleButton;
     FDynamicLightsButton: TCastleButton;
@@ -149,6 +151,13 @@ type
     { Apply and remember a volume change (0 sound effects, 1 music). }
     procedure ChangeVolume(const Which, Delta: Integer);
     procedure UpdateVolumeLabels;
+    { The sound options (channels, pitch shifts, stereo), applied and
+      saved like the F4 page's. }
+    procedure ApplySoundOptions;
+    procedure ClickChannelsDown(Sender: TObject);
+    procedure ClickChannelsUp(Sender: TObject);
+    procedure ClickPitchShift(Sender: TObject);
+    procedure ClickStereo(Sender: TObject);
     { The video options (GameSettings): 0 field of view, 1 UI scale,
       2 render scale, by Delta steps; applied and saved. }
     procedure ChangeVideo(const Which, Delta: Integer);
@@ -304,6 +313,14 @@ begin
   Click('ButtonMusicDown', {$ifdef FPC}@{$endif} ClickMusicDown);
   Click('ButtonMusicUp', {$ifdef FPC}@{$endif} ClickMusicUp);
   FMusicLabel := DesignedComponent('MusicLabel') as TCastleLabel;
+  { Sound options, the F4 page's CHANNELS, PITCH SHIFT and STEREO. }
+  Click('ButtonChannelsDown', {$ifdef FPC}@{$endif} ClickChannelsDown);
+  Click('ButtonChannelsUp', {$ifdef FPC}@{$endif} ClickChannelsUp);
+  FChannelsLabel := DesignedComponent('ChannelsLabel') as TCastleLabel;
+  FPitchShiftButton := DesignedComponent('ButtonPitchShift') as TCastleButton;
+  FPitchShiftButton.OnClick := {$ifdef FPC}@{$endif} ClickPitchShift;
+  FStereoButton := DesignedComponent('ButtonStereo') as TCastleButton;
+  FStereoButton.OnClick := {$ifdef FPC}@{$endif} ClickStereo;
   UpdateVolumeLabels;
   { Video: field of view, UI scale, fullscreen (desktop; the page has its
     own button) and the render resolution (browser only). }
@@ -615,6 +632,7 @@ begin
       FSounds.Volume := SfxGain;
       FSounds.MaxChannels := Settings.SoundChannels;
       FSounds.PitchShift := Settings.PitchShift;
+      FSounds.Stereo := Settings.Stereo;
       FMusic.Volume := MusicGain;
       FMusic.Enabled := Settings.MusicOn;
     except
@@ -1335,6 +1353,8 @@ begin
         FSounds.Volume := SfxGain;
         FSounds.MaxChannels := Settings.SoundChannels;
         FSounds.PitchShift := Settings.PitchShift;
+        FSounds.Stereo := Settings.Stereo;
+      FSounds.Stereo := Settings.Stereo;
       end;
       if FMusic <> nil then FMusic.Volume := MusicGain;
     end else
@@ -1545,6 +1565,49 @@ procedure TViewMenu.UpdateVolumeLabels;
 begin
   FSfxLabel.Caption := Format('Sound volume %d', [Settings.SfxVolume]);
   FMusicLabel.Caption := Format('Music volume %d', [Settings.MusicVolume]);
+  FChannelsLabel.Caption := Format('Channels %d', [Settings.SoundChannels]);
+  FPitchShiftButton.Caption := 'Pitch shifts: ' + BoolToStr(Settings.PitchShift, 'on', 'off');
+  FStereoButton.Caption := 'Stereo: ' + StereoModeNames[Settings.Stereo];
+end;
+
+procedure TViewMenu.ApplySoundOptions;
+begin
+  if FSounds <> nil then
+  begin
+    FSounds.MaxChannels := Settings.SoundChannels;
+    FSounds.PitchShift := Settings.PitchShift;
+    FSounds.Stereo := Settings.Stereo;
+  end;
+  SaveSettings;
+  WritelnLog('Settings', 'Sound: %s', [SoundSummary]);
+  UpdateVolumeLabels;
+end;
+
+procedure TViewMenu.ClickChannelsDown(Sender: TObject);
+begin
+  Settings.SoundChannels := Clamped(Settings.SoundChannels - 1, 1, MaxSoundChannels);
+  ApplySoundOptions;
+end;
+
+procedure TViewMenu.ClickChannelsUp(Sender: TObject);
+begin
+  Settings.SoundChannels := Clamped(Settings.SoundChannels + 1, 1, MaxSoundChannels);
+  ApplySoundOptions;
+end;
+
+procedure TViewMenu.ClickPitchShift(Sender: TObject);
+begin
+  Settings.PitchShift := not Settings.PitchShift;
+  ApplySoundOptions;
+end;
+
+procedure TViewMenu.ClickStereo(Sender: TObject);
+begin
+  if Settings.Stereo = High(TStereoMode) then
+    Settings.Stereo := Low(TStereoMode)
+  else
+    Settings.Stereo := Succ(Settings.Stereo);
+  ApplySoundOptions;
 end;
 
 procedure TViewMenu.UpdateVideoLabels;
@@ -2266,6 +2329,17 @@ begin
     FDoomMenu.OpenPage(mpLoad)
   else if AutoTestMap = 'MENUOPTIONS' then
     ShowOptions(true)
+  else if AutoTestMap = 'MENUSOUND' then
+  begin
+    { The Options panel's sound row: 10 channels, pitch shifts on,
+      reversed stereo. }
+    ShowOptions(true);
+    ClickChannelsUp(nil);
+    ClickChannelsUp(nil);
+    ClickPitchShift(nil);
+    ClickStereo(nil);
+    ClickStereo(nil);
+  end
   else if AutoTestMap = 'MENUDLIGHTS' then
   begin
     { The Options panel after a click on "Dynamic lights". }

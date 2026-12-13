@@ -827,14 +827,32 @@ TESTS = [
      [r'Settings: Captions on', r'Caption: Door opens, ahead'], [], lambda config: check_captions(config)),
     ('sound-options', 'E1M1',
      'Y,SOUNDLOG,CHANNELS:2,PITCHSHIFT,P:3001:150,T:120,P:3001:150,T:120,P:3001:150,W:1,SOUNDMENU,W:0.3,S,Q',
-     [r'Settings: Sound: 2 channels, pitch shifts off', r'Settings: Sound: 2 channels, pitch shifts on',
+     [r'Settings: Sound: 2 channels, pitch shifts off, stereo', r'Settings: Sound: 2 channels, pitch shifts on, stereo',
       r'Sound: DSBGSIT1 pitch \d+ \(x[01]\.\d+\)',
       r'Sound: DSBGSIT1 \(priority 98\) takes the channel of DSBGSIT1'],
      ['--fixed-step'], lambda config: check_sound_options(config, 2, True)),
     ('sound-options-menu', 'E1M1',
      'W:0.5,KEY:ESCAPE,KEY:DOWN,KEY:ENTER,KEY:DOWN,KEY:DOWN,KEY:DOWN,KEY:ENTER,KEY:DOWN,KEY:DOWN,KEY:DOWN,'
-     'KEY:RIGHT,KEY:RIGHT,KEY:RIGHT,KEY:RIGHT,KEY:DOWN,KEY:ENTER,W:0.3,S,KEY:ESCAPE,KEY:ESCAPE,KEY:ESCAPE,W:0.3,Q',
-     [r'Settings: Sound: 12 channels, pitch shifts on'], [], lambda config: check_sound_options(config, 12, True)),
+     'KEY:RIGHT,KEY:RIGHT,KEY:RIGHT,KEY:RIGHT,KEY:DOWN,KEY:ENTER,KEY:DOWN,KEY:LEFT,W:0.3,S,'
+     'KEY:ESCAPE,KEY:ESCAPE,KEY:ESCAPE,W:0.3,Q',
+     [r'Settings: Sound: 12 channels, pitch shifts on, reversed stereo'], [],
+     lambda config: check_sound_options(config, 12, True, 'reversed')),
+    # Stereo modes (Settings.Stereo): reversed swaps the imp fireball's
+    # separation of sound-falloff (0.75 on the right) to the left, mono
+    # puts every sound in the middle; the title screen's Options panel
+    # sets channels, pitch shifts and stereo too.
+    ('sound-stereo', 'E1M1',
+     'Y,SOUNDLOG,STEREO:reversed,W:0.3,A:0,P:3001:150,A:90,W:1,STEREO:mono,G:-416:-300,A:90,W:0.2,'
+     'P:3001:500,W:0.2,D,W:0.5,Q',
+     [r'Settings: Sound: 8 channels, pitch shifts off, reversed stereo',
+      r'Sound: DSFIRSHT at .*: volume 1\.00, separation -0\.75',
+      r'Settings: Sound: 8 channels, pitch shifts off, mono',
+      r'Sound: DSBGSIT1 at .*: volume .*, separation 0\.00',
+      r'!Sound: DS\w+ at .*separation 0\.[1-9]'],
+     ['--fixed-step'], lambda config: check_sound_options(config, 8, False, 'mono')),
+    ('options-sound', 'MENUSOUND', None,
+     [r'Settings: Sound: 10 channels, pitch shifts on, reversed stereo'], [],
+     lambda config: check_sound_options(config, 10, True, 'reversed')),
     # Screen wipe options (Settings.Wipe): a crossfade into the
     # intermission and on into E1M2, then no wipe at all, and the Video
     # page's SCREEN WIPE row (the last: Up from the first) set to burn.
@@ -1550,11 +1568,12 @@ def check_captions(config):
     assert s['captions'] is True, 'captions: %s' % s['captions']
 
 
-def check_sound_options(config, channels, pitch):
+def check_sound_options(config, channels, pitch, stereo='stereo'):
     with open(os.path.join(config, 'castle-doom', 'settings.json')) as f:
         s = json.load(f)
     assert s['soundChannels'] == channels, 'soundChannels: %s' % s['soundChannels']
     assert s['pitchShift'] is pitch, 'pitchShift: %s' % s['pitchShift']
+    assert s['stereo'] == stereo, 'stereo: %s' % s['stereo']
 
 
 def check_ready_jump(config):

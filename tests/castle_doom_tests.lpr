@@ -3254,6 +3254,14 @@ begin
   AssertEquals('pistol, R 0', 144, DoomPitch('DSPISTOL', 0));
   AssertEquals('pistol, R 31', 113, DoomPitch('DSPISTOL', 31));
   AssertEquals('pistol, R 255', 113, DoomPitch('DSPISTOL', 255));
+  { Stereo modes: the separation as is, in the middle or swapped. }
+  AssertTrue('mono by name', StereoModeOf('Mono') = smMono);
+  AssertTrue('reversed by name', StereoModeOf('REVERSED', smMono) = smReversed);
+  AssertTrue('an unknown name keeps the default', StereoModeOf('surround', smMono) = smMono);
+  AssertEquals('stereo keeps it', 0.75, StereoSeparation(0.75, smStereo), 1e-6);
+  AssertEquals('mono centres it', 0, StereoSeparation(-0.5, smMono), 1e-6);
+  AssertEquals('reversed swaps it', -0.75, StereoSeparation(0.75, smReversed), 1e-6);
+  AssertEquals('the names', 'reversed', StereoModeNames[smReversed]);
   W := TDoomWad.Create(WadUrl('freedoom1.wad'));
   Sounds := TDoomSounds.Create(W);
   try

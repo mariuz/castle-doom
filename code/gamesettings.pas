@@ -8,7 +8,7 @@ unit GameSettings;
 
 interface
 
-uses CastleKeysMouse, CastleVectors;
+uses CastleKeysMouse, CastleVectors, DoomSound;
 
 type
   { The screen wipe between levels, intermission and finale screens:
@@ -58,6 +58,8 @@ type
       Doom 1.2's random pitch shifts. }
     SoundChannels: Integer;
     PitchShift: Boolean;
+    { Stereo, mono or left and right swapped (TDoomSounds.Stereo). }
+    Stereo: TStereoMode;
     { Missiles, explosions and muzzle flashes light their surroundings
       (an option next to the vanilla look). }
     DynamicLights: Boolean;
@@ -201,8 +203,10 @@ procedure SetBestTime(const Key: String; const Seconds: Integer);
   mix the game always had: effects at full volume, music at half. }
 function SfxGain: Single;
 function MusicGain: Single;
-{ The sound options for the log ("8 channels, pitch shifts off"). }
+{ The sound options for the log ("8 channels, pitch shifts off, stereo"). }
 function SoundSummary: String;
+{ "stereo", "mono" or "reversed stereo". }
+function StereoSummary(const Mode: TStereoMode): String;
 { TCastleWalkNavigation.MouseLook*Sensitivity for the mouse sensitivity. }
 function MouseLookSensitivity: Single;
 
@@ -538,6 +542,7 @@ begin
   Settings.ShowMessages := true;
   Settings.SoundChannels := 8;
   Settings.PitchShift := false;
+  Settings.Stereo := smStereo;
   Settings.Wipe := wsMelt;
   Settings.FieldOfView := 90;
   Settings.Fullscreen := false;
@@ -771,6 +776,7 @@ begin
     Settings.Captions := J.Get('captions', Settings.Captions);
     Settings.SoundChannels := Clamped(J.Get('soundChannels', Settings.SoundChannels), 1, MaxSoundChannels);
     Settings.PitchShift := J.Get('pitchShift', Settings.PitchShift);
+    Settings.Stereo := StereoModeOf(J.Get('stereo', StereoModeNames[Settings.Stereo]), Settings.Stereo);
     Settings.DynamicLights := J.Get('dynamicLights', Settings.DynamicLights);
     Settings.SmoothLight := J.Get('smoothLight', Settings.SmoothLight);
     Settings.Wipe := WipeStyleOf(J.Get('wipe', WipeStyleNames[Settings.Wipe]), Settings.Wipe);
@@ -827,6 +833,7 @@ begin
     J.Add('captions', Settings.Captions);
     J.Add('soundChannels', Settings.SoundChannels);
     J.Add('pitchShift', Settings.PitchShift);
+    J.Add('stereo', StereoModeNames[Settings.Stereo]);
     J.Add('dynamicLights', Settings.DynamicLights);
     J.Add('smoothLight', Settings.SmoothLight);
     J.Add('wipe', WipeStyleNames[Settings.Wipe]);
@@ -856,7 +863,17 @@ end;
 
 function SoundSummary: String;
 begin
-  Result := Format('%d channels, pitch shifts %s', [Settings.SoundChannels, Iff(Settings.PitchShift, 'on', 'off')]);
+  Result := Format('%d channels, pitch shifts %s, %s', [Settings.SoundChannels, Iff(Settings.PitchShift, 'on', 'off'),
+    StereoSummary(Settings.Stereo)]);
+end;
+
+function StereoSummary(const Mode: TStereoMode): String;
+begin
+  case Mode of
+    smMono: Result := 'mono';
+    smReversed: Result := 'reversed stereo';
+    else Result := 'stereo';
+  end;
 end;
 
 function SfxGain: Single;

@@ -36,6 +36,11 @@ uses SysUtils, Classes, Generics.Collections,
   DoomWad;
 
 type
+  { How the separation reaches the speakers: Doom's stereo, mono (every
+    sound in the middle) or reversed (left and right swapped: Doom's
+    snd_sfxdevice swap for speakers wired the other way round). }
+  TStereoMode = (smStereo, smMono, smReversed);
+
   TDoomSoundChannel = class;
 
   { A sound starts: Emitter is nil for a sound without a position. }
@@ -55,6 +60,7 @@ type
     FDurations: {$ifdef FPC}specialize{$endif} TDictionary<String, Single>;
     FMaxChannels: Integer;
     FPitchShift: Boolean;
+    FStereo: TStereoMode;
     FPitchSeed: Cardinal;
     { The pitch of a new sound: 1, or a random shift (PitchShift). }
     function NextPitch(const LumpName: String): Single;
@@ -90,6 +96,8 @@ type
       the chainsaw's sounds up to half a step either way, most others
       twice that, never the pickups' DSITEMUP / DSTINK. }
     property PitchShift: Boolean read FPitchShift write FPitchShift;
+    { Stereo, mono or reversed stereo (StereoSeparation). }
+    property Stereo: TStereoMode read FStereo write FStereo;
     { A positional sound from a transform (an actor, a sector's sound
       origin), with Doom's falloff and separation (see the unit's comment).
       Not played when out of range of the listener. }
@@ -143,6 +151,15 @@ function DoomPitch(const LumpName: String; const R: Integer): Integer;
   when it is out of range (volume 0). BossMap: the eighth map's rule. }
 function DoomSoundParams(const ListenerX, ListenerY, ListenerAngle, SourceX, SourceY: Single;
   const BossMap: Boolean; out Volume, Separation: Single): Boolean;
+
+const
+  StereoModeNames: array [TStereoMode] of String = ('stereo', 'mono', 'reversed');
+
+{ The mode called Name (StereoModeNames, any case), else Default. }
+function StereoModeOf(const Name: String; const Default: TStereoMode = smStereo): TStereoMode;
+
+{ A separation as the mode plays it: the same, 0 or the other side. }
+function StereoSeparation(const Separation: Single; const Mode: TStereoMode): Single;
 
 { Convert a DMX sound lump into a WAV file in memory. nil when not a sound lump. }
 function DmxToWav(const Data: PByte; const Size: Integer): TMemoryStream;
@@ -226,6 +243,24 @@ begin
   FreeAndNil(Place);
   FreeAndNil(Playing);
   inherited;
+end;
+
+function StereoModeOf(const Name: String; const Default: TStereoMode): TStereoMode;
+var
+  M: TStereoMode;
+begin
+  for M := Low(TStereoMode) to High(TStereoMode) do
+    if SameText(Name, StereoModeNames[M]) then Exit(M);
+  Result := Default;
+end;
+
+function StereoSeparation(const Separation: Single; const Mode: TStereoMode): Single;
+begin
+  case Mode of
+    smMono: Result := 0;
+    smReversed: Result := -Separation;
+    else Result := Separation;
+  end;
 end;
 
 function DmxToWav(const Data: PByte; const Size: Integer): TMemoryStream;
@@ -533,6 +568,7 @@ begin
     if C.Playing <> nil then C.Playing.Stop;
     Exit;
   end;
+  Sep := StereoSeparation(Sep, FStereo);
   if C.Playing <> nil then C.Playing.Volume := Vol;
   { Beside the listener, in the direction whose sine is the separation
     (right of the facing for a positive one), in front, so neither the
@@ -572,6 +608,7 @@ begin
       WritelnLog('Sound', '%s at (%.0f, %.0f): out of range, not played', [UpperCase(LumpName), P.X, -P.Z]);
     Exit;
   end;
+  Sep := StereoSeparation(Sep, FStereo);
   if not FreeChannel(LumpName, Emitter, false) then Exit;
   C := NewChannel(LumpName, S, Emitter, false);
   C.Place := TCastleTransform.Create(nil);

@@ -95,6 +95,13 @@ L = several days). Items inside a section are in suggested order.
   `TViewPlay.SetSoundOptions`). Autotests `sound-options` (golden),
   `sound-options-menu` (golden), unit test `TestSoundChannels`.
 
+- Sound options, the rest: a stereo / mono / reversed switch
+  (`DoomSound.StereoSeparation`, `Settings.Stereo`, the F4 page's
+  STEREO row) and the title screen's Options panel row for channels,
+  pitch shifts and stereo (`TViewMenu.ApplySoundOptions`). Autotests
+  `sound-stereo`, `options-sound` (golden), `sound-options-menu`
+  (golden), unit test `TestSoundChannels`.
+
 - The weapons' select / deselect / ready chains from the state table
   (`TDoomWorld.StepWeaponSwitch`, `SetReadyFrame`): DeHackEd's "Select
   frame", "Deselect frame" and "Bobbing frame" chains give the sprites
@@ -1907,16 +1914,16 @@ play.
 
 ## Suggested next three
 
-1. Sound options, the rest (S): the title screen's Options panel
-   (`GameViewMenu`) shows only the volumes; the channels and pitch
-   shifts belong there too, and a mono / reversed-stereo switch
-   (Doom's `snd_sfxdevice` swap) next to them.
-2. The ghost's time on the intermission screen (S): a race's result
+1. The ghost's time on the intermission screen (S): a race's result
    ("0.71 s behind") is only logged today; show it under TIME / PAR
    next to the best time (`DoomIntermission`, `TViewPlay`'s ghost).
-3. A ghost picked from the menu (S): Options -> Race ghost... opens a
+2. A ghost picked from the menu (S): Options -> Race ghost... opens a
    demo file (the browser's picker or `castle-config:` demos) and races
    it on the next game, as `--ghost` does (`GameViewMenu`, `DoomDemo`).
+3. Several kept demos in the browser (S): `castle-config:` keeps only
+   `last-demo.cdemo`; keep the last few with their maps and dates and
+   let Play demo... / Race ghost... choose one (`DoomDemo`,
+   `GameViewMenu`, `GameSaveStorage`).
 
 Mobile, the rest (testing on devices, the release signing keys) needs
 a device and the repository's secrets.

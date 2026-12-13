@@ -115,6 +115,9 @@ type
     { Sound channels 1..32 and Doom 1.2's pitch shifts (the sound page). }
     SoundChannels: Integer;
     PitchShiftOn: Boolean;
+    { Stereo 0, mono 1, reversed 2 (DoomSound.TStereoMode; the sound
+      page's STEREO row). }
+    StereoMode: Integer;
     { Brightness: Doom's gamma correction level 0..4 (Options page). }
     Gamma: Integer;
     { The Video page (not in Doom: drawn in the HU font): field of view
@@ -206,6 +209,8 @@ const
   LineHeight = 16;
   { The Video page's ten rows are a little closer. }
   VideoRowHeight = 13;
+  { The sound page's stereo modes (DoomSound.TStereoMode). }
+  StereoNames: array [0..2] of String = ('STEREO', 'MONO', 'REVERSED');
   { The Video page's screen wipe values (GameSettings.TWipeStyle). }
   WipeNames: array [0..3] of String = ('MELT', 'CROSSFADE', 'BURN', 'NONE');
   { Used when the WAD has no DEHACKED strings. }
@@ -454,6 +459,8 @@ begin
     SoundChannels := Max(1, Min(32, SoundChannels + Delta))
   else if Item = 'T:PITCH SHIFT' then
     PitchShiftOn := not PitchShiftOn
+  else if Item = 'T:STEREO' then
+    StereoMode := (StereoMode + Delta + 3) mod 3
   else if Item = 'T:BRIGHTNESS' then
     Gamma := Max(0, Min(4, Gamma + Delta))
   else if Item = 'T:FIELD OF VIEW' then
@@ -537,7 +544,7 @@ begin
     mpMain: Result := Length(FMainItems);
     mpReadThis1, mpReadThis2: Result := 1;
     mpOptions: Result := 8;
-    mpSound: Result := 7;
+    mpSound: Result := 8;
     mpVideo: Result := {$ifdef WASI} 9 {$else} 10 {$endif};
     mpCustom: Result := 9;
     mpPwads: Result := CustomPwadNames.Count + 2;
@@ -556,8 +563,8 @@ const
     thermometers' (not selectable). }
   OptionItems: array [0..7] of String = ('M_ENDGAM', 'M_MESSG', 'M_MSENS', '', 'M_SVOL', 'T:VIDEO',
     'T:BRIGHTNESS', '');
-  SoundItems: array [0..6] of String = ('M_SFXVOL', '', 'M_MUSVOL', '', 'T:CAPTIONS', 'T:CHANNELS',
-    'T:PITCH SHIFT');
+  SoundItems: array [0..7] of String = ('M_SFXVOL', '', 'M_MUSVOL', '', 'T:CAPTIONS', 'T:CHANNELS',
+    'T:PITCH SHIFT', 'T:STEREO');
   { Items named 'T:...' are drawn as text (no patch for them in Doom). }
   {$ifdef WASI}
   VideoItems: array [0..8] of String = ('T:FIELD OF VIEW', '', 'T:UI SCALE', '', 'T:RESOLUTION', '',
@@ -601,8 +608,9 @@ begin
     mpEpisode, mpSkill: begin X := 48; Y := 63; end;
     mpLoad, mpSave: begin X := 80; Y := 54; end;
     mpOptions: begin X := 60; Y := 37; end;
-    { Two rows more than Doom's page: 16 higher, clear of the status bar. }
-    mpSound: begin X := 80; Y := 48; end;
+    { Four rows more than Doom's page: 24 higher, the last one clear of
+      the status bar. }
+    mpSound: begin X := 80; Y := 40; end;
     { Ten rows of VideoRowHeight: the last one stays above the status
       bar. }
     mpVideo: begin X := 60; Y := 28; end;
@@ -813,7 +821,8 @@ begin
       else if ItemName = 'T:VIDEO' then
         OpenPage(mpVideo);
     mpSound:
-      if (ItemName = 'T:CAPTIONS') or (ItemName = 'T:CHANNELS') or (ItemName = 'T:PITCH SHIFT') then
+      if (ItemName = 'T:CAPTIONS') or (ItemName = 'T:CHANNELS') or (ItemName = 'T:PITCH SHIFT') or
+         (ItemName = 'T:STEREO') then
         ChangeSlider(1);
     mpVideo:
       if (ItemName = 'T:FULLSCREEN') or (ItemName = 'T:V-SYNC') or (ItemName = 'T:FRAME RATE') or
@@ -1232,12 +1241,13 @@ begin
     mpSound:
       begin
         { M_DrawSound }
-        DrawPatch('M_SVOL', 60, 22);
+        DrawPatch('M_SVOL', 60, 14);
         DrawThermo(Img, X, Y + LineHeight * 1, 16, SfxVolume);
         DrawThermo(Img, X, Y + LineHeight * 3, 16, MusicVolume);
         DrawDoomText(FGraphics, Img, X + 100, Y + LineHeight * 4 + 4, Iff(CaptionsOn, 'ON', 'OFF'));
         DrawDoomText(FGraphics, Img, X + 100, Y + LineHeight * 5 + 4, IntToStr(SoundChannels));
         DrawDoomText(FGraphics, Img, X + 100, Y + LineHeight * 6 + 4, Iff(PitchShiftOn, 'ON', 'OFF'));
+        DrawDoomText(FGraphics, Img, X + 100, Y + LineHeight * 7 + 4, StereoNames[Max(0, Min(2, StereoMode))]);
       end;
     mpVideo:
       begin

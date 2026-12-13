@@ -1509,10 +1509,15 @@ each positional sound's volume and separation (`Sound: DSDOROPN at
 played`) and the channels (`DSPISTOL replaces DSPISTOL (the same
 origin)`, `DSBGSIT1 (priority 98) takes the channel of DSBGSIT1
 (priority 98)`, `... not played: 8 channels hold better sounds`).
-The channel count and pitch shifts are options (`Settings.SoundChannels`
-1..32, `Settings.PitchShift`; the F4 page's CHANNELS and PITCH SHIFT,
-`TViewPlay.SetSoundOptions`, log `Settings: Sound: 8 channels, pitch
-shifts off`). `DoomPitch` is Doom 1.2's rule (128 = unchanged: the saw's
+The channel count, pitch shifts and stereo mode are options
+(`Settings.SoundChannels` 1..32, `Settings.PitchShift`,
+`Settings.Stereo`; the F4 page's CHANNELS, PITCH SHIFT and STEREO,
+`TViewPlay.SetSoundOptions`, and the title screen's Options panel row,
+`TViewMenu.ApplySoundOptions`; log `Settings: Sound: 8 channels, pitch
+shifts off, stereo`). `TDoomSounds.Stereo` passes each separation
+through `StereoSeparation` before a channel is placed: unchanged,
+0 (mono: every channel straight ahead) or negated (reversed); the
+`SOUNDLOG` lines show the result. `DoomPitch` is Doom 1.2's rule (128 = unchanged: the saw's
 sounds 128 + 8 - (R and 15), DSITEMUP / DSTINK none, the rest 128 + 16 -
 (R and 31)) on the sounds' own random numbers (M_Random's role: the
 world's and the demos' are untouched); the playing sound's `Pitch` is

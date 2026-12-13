@@ -137,6 +137,52 @@
             },
             {
               "$$ClassName": "TCastleHorizontalGroup",
+              "Name": "RowSound",
+              "Spacing": 10.0,
+              "$Children": [
+                {
+                  "$$ClassName": "TCastleButton",
+                  "Name": "ButtonChannelsDown",
+                  "Caption": "<",
+                  "FontSize": 22.0
+                },
+                {
+                  "$$ClassName": "TCastleLabel",
+                  "Name": "ChannelsLabel",
+                  "Text": [
+                    ""
+                  ],
+                  "FontSize": 22.0,
+                  "ColorPersistent": {
+                    "$$ClassName": "TCastleColorPersistent",
+                    "Red": 1.0,
+                    "Green": 1.0,
+                    "Blue": 1.0,
+                    "Alpha": 1.0
+                  }
+                },
+                {
+                  "$$ClassName": "TCastleButton",
+                  "Name": "ButtonChannelsUp",
+                  "Caption": ">",
+                  "FontSize": 22.0
+                },
+                {
+                  "$$ClassName": "TCastleButton",
+                  "Name": "ButtonPitchShift",
+                  "Caption": "Pitch shifts: off",
+                  "FontSize": 22.0
+                },
+                {
+                  "$$ClassName": "TCastleButton",
+                  "Name": "ButtonStereo",
+                  "Caption": "Stereo: stereo",
+                  "FontSize": 22.0
+                }
+              ]
+            },
+            {
+              "$$ClassName": "TCastleHorizontalGroup",
               "Name": "RowVideo",
               "Spacing": 10.0,
               "$Children": [

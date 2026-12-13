@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Stereo modes: mono puts every sound in the middle and reversed swaps left and right (Doom's
+  `snd_sfxdevice` swap for speakers wired the other way round); on the Sound Volume page (F4)'s
+  new STEREO row and in `settings.json` (`stereo`). The title screen's Options panel has a row for
+  the sound channels, pitch shifts and stereo too.
 - DeHackEd weapons at rest: A_Light1 / A_Light2 on a ready frame light the view while the weapon
   is held (until an A_Light0), A_ReFire on a ready frame fires while the trigger is held, and
   MBF21's A_WeaponJump, A_CheckAmmo and A_RefireTo there jump to their state: an idle fidget
