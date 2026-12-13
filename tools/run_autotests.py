@@ -1968,6 +1968,7 @@ GOLDEN = [
     'weapon-ready_1.png', 'weapon-ready_2.png',
     'weapon-ready-jumps_1.png', 'weapon-ready-jumps_2.png', 'weapon-ready-jumps_3.png',
     'weapon-ready-jumps_4.png', 'weapon-ready-jumps_5.png', 'sound-options_1.png', 'sound-options-menu_1.png',
+    'options-sound_menusound.png',
     'wipe-options_1.png', 'wipe-options_2.png', 'wipe-options_3.png', 'wipe-menu_1.png', 'wipe-menu_2.png',
     'weapon-switch_1.png', 'weapon-switch_2.png', 'weapon-switch_3.png', 'weapon-switch_4.png',
     'intermission_1.png', 'intermission_2.png', 'intermission_3.png', 'intermission_4.png',
