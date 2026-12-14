@@ -144,8 +144,8 @@ what is still missing, prioritized; [CLAUDE.md](CLAUDE.md) has build, test and c
   In the browser Record demo... keeps the recording with your saves and downloads it when
   the game ends, Play demo... opens a demo file (the home page's "Your saves" plays or
   downloads the last one). `--ghost FILE` (the home page's "Race its ghost") races a
-  recording: its run is drawn as a see-through player, and the log tells your time
-  against it.
+  recording: its run is drawn as a see-through player, and the intermission shows your
+  time against it.
 - Dynamic lights (Options -> Video, off by default): rockets, fireballs, plasma, BFG balls,
   explosions, muzzle flashes, lamps, torches and candles light the walls and sprites around
   them in their colour.

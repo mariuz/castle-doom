@@ -2753,6 +2753,14 @@ begin
   AssertTrue('its x', (Track.Points[1].X = 8) and (Track.Points[1].Tic = 3));
   AssertFalse('no E1M3', FindGhostTrack(Tracks, 'E1M3', Track));
 
+  { The race's result: the log and the intermission's line. }
+  AssertEquals('behind', 'you finished at tic 161, the ghost at tic 136: 0.71 s behind', GhostResultLog(161, 136));
+  AssertEquals('behind line', '0.71 S BEHIND THE GHOST', GhostResultLine(161, 136));
+  AssertEquals('ahead line', '1.00 S AHEAD OF THE GHOST', GhostResultLine(100, 135));
+  AssertEquals('tied line', 'TIED WITH THE GHOST', GhostResultLine(50, 50));
+  AssertEquals('no finish', 'you finished at tic 50, the ghost did not finish', GhostResultLog(50, -1));
+  AssertEquals('no finish line', 'THE GHOST DID NOT FINISH', GhostResultLine(50, -1));
+
   { Format 1 (every value, no "exit"). }
   Demo := TDemoPlayer.CreateFromText('v1', V1Text);
   try

@@ -132,6 +132,8 @@ type
     FDemoAdvance: Single;
     FGhostTracks: TGhostTracks;
     FGhostRead: Boolean;
+    { The race's result for the intermission ('' without a ghost). }
+    FGhostLine: String;
     { A menu starts or stops typing: the on-screen keyboard (GameTouch). }
     procedure MenuEditingChange(Sender: TObject);
     procedure SlotScreenAction(const Action: TDoomMenuAction);
@@ -156,7 +158,8 @@ type
     procedure ContinueDemo;
     { --ghost: the ghost of this level, if the demo has one. }
     procedure StartGhost;
-    { At the level's end: the time against the ghost's. }
+    { At the level's end: the time against the ghost's, logged and kept
+      in FGhostLine for the intermission. }
     procedure LogGhostResult;
     procedure OpenSlotMenu(const Mode: Integer);
     procedure OpenSoundMenu;
@@ -2066,27 +2069,11 @@ begin
 end;
 
 procedure TViewPlay.LogGhostResult;
-var
-  Ghost, Mine: Integer;
-  Diff: Single;
-  Msg: String;
 begin
+  FGhostLine := '';
   if FWorld.Ghost = nil then Exit;
-  Ghost := FWorld.GhostTrack.FinishTic;
-  Mine := FWorld.Tic;
-  if Ghost < 0 then
-    Msg := Format('you finished at tic %d, the ghost did not finish', [Mine])
-  else
-  begin
-    Diff := Abs(Mine - Ghost) / 35;
-    if Mine < Ghost then
-      Msg := Format('you finished at tic %d, the ghost at tic %d: %.2f s ahead', [Mine, Ghost, Diff])
-    else if Mine > Ghost then
-      Msg := Format('you finished at tic %d, the ghost at tic %d: %.2f s behind', [Mine, Ghost, Diff])
-    else
-      Msg := Format('you and the ghost finished at tic %d', [Mine]);
-  end;
-  WritelnLog('Ghost', '%s: %s', [FMapName, Msg]);
+  WritelnLog('Ghost', '%s: %s', [FMapName, GhostResultLog(FWorld.Tic, FWorld.GhostTrack.FinishTic)]);
+  FGhostLine := GhostResultLine(FWorld.Tic, FWorld.GhostTrack.FinishTic);
 end;
 
 procedure TViewPlay.StartDemoRecording;
@@ -2799,7 +2786,7 @@ begin
   if Music <> nil then
     Music.Play(Music.IntermissionLump);
   FIntermissionScreen.Start(Graphics, Sounds, Wad.IsDoom2, FMapName, Next,
-    P.Kills, P.TotalKills, P.Items, P.TotalItems, P.Secrets, P.TotalSecrets, Trunc(FLevelTime), Best, NewBest);
+    P.Kills, P.TotalKills, P.Items, P.TotalItems, P.Secrets, P.TotalSecrets, Trunc(FLevelTime), Best, NewBest, FGhostLine);
   FWorld.ExitRequested := false;
 end;
 

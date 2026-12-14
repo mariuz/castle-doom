@@ -1459,7 +1459,9 @@ same URL replaces the file later) and gives the loaded map's track to
 see it; `TicGhost` puts it where the recording was at the current tic
 (so a loaded game or a restart finds the right place), plays `ABCD`
 while it moves and logs `Ghost:` lines. `LogGhostResult` compares the
-world's tic at the exit with the ghost's.
+world's tic at the exit with the ghost's (`DoomDemo.GhostResultLog` for
+the log, `GhostResultLine` for the screen) and `TDoomIntermission.Start`
+gets that line, drawn right-aligned under PAR once the time is counted.
 
 ## 9. DoomSound: DMX sound effects
 

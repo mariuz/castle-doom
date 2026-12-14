@@ -170,6 +170,14 @@ function ReadGhostTracks(const Demo: TDemoPlayer): TGhostTracks;
 { The first of Tracks on MapName; False when none is. }
 function FindGhostTrack(const Tracks: TGhostTracks; const MapName: String; out Track: TGhostTrack): Boolean;
 
+{ The race against a ghost at a level's end: Mine is the player's
+  finishing tic, Ghost the ghost's (-1: it did not finish). GhostResultLog
+  is the log's wording ("you finished at tic 161, the ghost at tic 136:
+  0.71 s behind"), GhostResultLine the intermission's line in the HUD
+  font ("0.71 S BEHIND THE GHOST"). }
+function GhostResultLog(const Mine, Ghost: Integer): String;
+function GhostResultLine(const Mine, Ghost: Integer): String;
+
 implementation
 
 uses Math, JsonParser;
@@ -728,6 +736,36 @@ begin
     end;
   Track := Default(TGhostTrack);
   Result := false;
+end;
+
+function GhostResultLog(const Mine, Ghost: Integer): String;
+var
+  Diff: Single;
+begin
+  if Ghost < 0 then
+    Exit(Format('you finished at tic %d, the ghost did not finish', [Mine]));
+  Diff := Abs(Mine - Ghost) / 35;
+  if Mine < Ghost then
+    Result := Format('you finished at tic %d, the ghost at tic %d: %.2f s ahead', [Mine, Ghost, Diff])
+  else if Mine > Ghost then
+    Result := Format('you finished at tic %d, the ghost at tic %d: %.2f s behind', [Mine, Ghost, Diff])
+  else
+    Result := Format('you and the ghost finished at tic %d', [Mine]);
+end;
+
+function GhostResultLine(const Mine, Ghost: Integer): String;
+var
+  Diff: Single;
+begin
+  if Ghost < 0 then
+    Exit('THE GHOST DID NOT FINISH');
+  Diff := Abs(Mine - Ghost) / 35;
+  if Mine < Ghost then
+    Result := Format('%.2f S AHEAD OF THE GHOST', [Diff])
+  else if Mine > Ghost then
+    Result := Format('%.2f S BEHIND THE GHOST', [Diff])
+  else
+    Result := 'TIED WITH THE GHOST';
 end;
 
 end.

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- A race against a ghost (`--ghost`) ends with its result on the intermission screen, under PAR
+  beside the best time: "0.71 S BEHIND THE GHOST", "AHEAD OF", "TIED WITH" or "THE GHOST DID NOT
+  FINISH".
 - Stereo modes: mono puts every sound in the middle and reversed swaps left and right (Doom's
   `snd_sfxdevice` swap for speakers wired the other way round); on the Sound Volume page (F4)'s
   new STEREO row and in `settings.json` (`stereo`). The title screen's Options panel has a row for

@@ -820,8 +820,9 @@ Ghosts: `--ghost FILE` (or `castle-config:` / `upload:/` URLs;
 has; the log says `Ghost: Racing a ghost on E1M1: 136 points, it
 finishes at tic 136 (0:03) at 156 206`, `The ghost finished ...` and
 at the exit `Ghost: E1M1: you finished at tic 161, the ghost at tic
-136: 0.71 s behind` (a level's `E` line ends in `exit` when it was
-finished; harness test `ghost` records under `--fixed-step`, so its
+136: 0.71 s behind` (the intermission shows it under PAR: `0.71 S
+BEHIND THE GHOST`, the harness's `ghost-race_3.png`; a level's `E`
+line ends in `exit` when it was finished; harness test `ghost` records under `--fixed-step`, so its
 goldens are stable). In the browser, test it on a `web-site` artifact with
 Playwright: `play/?map=E1M1&demo=W:2,Y,P:3001:300,W:2,E&record=1`
 keeps `castle-doom:castle-config:/last-demo.cdemo` in localStorage.

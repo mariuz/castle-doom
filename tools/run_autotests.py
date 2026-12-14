@@ -2023,7 +2023,7 @@ GOLDEN = [
     'stored-files_menu1.png', 'stored-files_menu2.png', 'stored-files_menu3.png',
     'editor-pick_edit_1.png', 'editor-pick_edit_2.png', 'editor-pick_edit_3.png', 'editor-pick_edit_4.png',
     'editor-align_edit_1.png', 'editor-align_edit_2.png', 'editor-align_edit_3.png',
-    'ghost-race_1.png', 'ghost-race_2.png',
+    'ghost-race_1.png', 'ghost-race_2.png', 'ghost-race_3.png',
     'udmf_1.png', 'udmf_2.png', 'udmf-acs_1.png', 'udmf-acs_2.png', 'udmf-things_1.png', 'editor-copy_edit_1.png', 'editor-copy_edit_2.png', 'editor-udmf_edit_1.png', 'slopes_1.png', 'slopes_2.png', 'slopes_3.png', '3d-floors_1.png', '3d-floors_2.png', '3d-floors_3.png', 'polyobjects_1.png', 'polyobjects_2.png', 'polyobjects_3.png', 'polyobjects_4.png', 'polyobjects_5.png', '3d-water_1.png', '3d-water_2.png', '3d-water_3.png', 'udmf-doom_1.png', 'udmf-look_1.png', 'udmf-look_2.png', 'udmf-look_3.png', 'udmf-look_4.png',
     'gldefs_1.png', 'gldefs_2.png', 'gldefs_3.png',
     'udmf-lights_1.png', 'udmf-lights_2.png',
@@ -2324,7 +2324,7 @@ def ghost_test(exe, out):
     """Ghosts (--ghost): a run of E1M1 recorded into the save storage
     (like the browser's ?record=1) ends with "exit"; racing it shows the
     see-through ghost walking ahead, logs its finish and the player's
-    time against it."""
+    time against it, which the intermission shows under PAR."""
     config = os.path.join(out, 'config-ghost')
     shutil.rmtree(config, ignore_errors=True)
     os.makedirs(config)
@@ -2344,7 +2344,7 @@ def ghost_test(exe, out):
         problems.append('recording: end lines %s' % ends)
     if lines[0] != 'CASTLEDOOMDEMO 2' or not any(l.startswith('T 1 =') or l == 'T 1' for l in lines):
         problems.append('recording: not the compact format')
-    log, code, _ = run_game(exe, out, 'ghost-race', 'E1M1', 'W:1,S,W:0.6,S,W:2.5,E,W:1,Q',
+    log, code, _ = run_game(exe, out, 'ghost-race', 'E1M1', 'W:1,S,W:0.6,S,W:2.5,E,W:7,S,Q',
                             ['--fixed-step', '--ghost', url], config)
     if code != 0:
         problems.append('race: exit code %d' % code)

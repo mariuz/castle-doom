@@ -25,6 +25,8 @@ type
       one beat it. }
     FBestSec: Integer;
     FNewBest: Boolean;
+    { The race against a ghost (DoomDemo.GhostResultLine), '' for none. }
+    FGhostLine: String;
     FCntKills, FCntItems, FCntSecrets, FCntTime: Integer;
     FStage: TIntermissionStage;
     FPause: Integer;
@@ -52,7 +54,8 @@ type
     procedure Start(const AGraphics: TDoomGraphics; const ASounds: TDoomSounds;
       const AIsDoom2: Boolean; const AMapName, ANextMap: String;
       const Kills, TotalKills, Items, TotalItems, Secrets, TotalSecrets, TimeSec: Integer;
-      const BestSec: Integer = -1; const NewBest: Boolean = false);
+      const BestSec: Integer = -1; const NewBest: Boolean = false;
+      const GhostLine: String = '');
     { Advance one Doom tic (35 Hz). }
     procedure Tic;
     { The player pressed use/fire: skip the count-up, or go to the next stage. }
@@ -252,7 +255,7 @@ end;
 procedure TDoomIntermission.Start(const AGraphics: TDoomGraphics; const ASounds: TDoomSounds;
   const AIsDoom2: Boolean; const AMapName, ANextMap: String;
   const Kills, TotalKills, Items, TotalItems, Secrets, TotalSecrets, TimeSec: Integer;
-  const BestSec: Integer; const NewBest: Boolean);
+  const BestSec: Integer; const NewBest: Boolean; const GhostLine: String);
 
   function Pct(const A, B: Integer): Integer;
   begin
@@ -272,6 +275,7 @@ begin
   FParSec := ParTime(AMapName, AIsDoom2);
   FBestSec := BestSec;
   FNewBest := NewBest;
+  FGhostLine := GhostLine;
   FCntKills := 0;
   FCntItems := 0;
   FCntSecrets := 0;
@@ -550,6 +554,9 @@ begin
       else
         DrawDoomText(FGraphics, Img, TimeX, 186, Format('BEST %d:%2.2d', [FBestSec div 60, FBestSec mod 60]));
     end;
+    { The race against a ghost, right-aligned under PAR. }
+    if (FStage >= isTime) and (FGhostLine <> '') then
+      DrawDoomText(FGraphics, Img, 320 - TimeX - DoomTextWidth(FGraphics, FGhostLine), 186, FGhostLine);
   end;
   Image := Img;
 end;
